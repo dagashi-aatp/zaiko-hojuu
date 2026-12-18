@@ -88,6 +88,8 @@
   .badge.b-ok { animation:pop .4s ease; }
   canvas { display:none; }
   .done { background:var(--mint); color:#fff; font-weight:800; font-size:18px; text-align:center; padding:12px; border-radius:18px; margin-bottom:12px; animation:pop .4s ease; }
+  .sp { display:inline-block; padding:6px 16px; border-radius:14px; font-weight:800; font-size:17px; color:#fff; margin-bottom:8px; }
+  .sp-tane { background:#2fb36b; } .sp-kana { background:#3b8cf0; } .sp-other { background:#a07a88; }
   .hint { background:#fff; border-radius:20px; padding:10px 14px; font-size:13px; color:#a07a88; border:2px dashed var(--line); margin-top:16px; line-height:1.6; }
 </style>
 </head>
@@ -302,9 +304,9 @@ function kashiCard(x, n) {
   if (!sel[x.row]) sel[x.row] = x.gotCases !== null ? { k: 'case', n: x.gotCases } : (x.orderCases !== null ? { k: 'case', n: x.orderCases } : null);
   const cur = sel[x.row] || {};
   const btn = (k, v, label) => '<button class="' + (cur.k === k && cur.n === v ? 'now' : '') + '" onclick="pick(' + x.row + ',\'' + k + '\',' + v + ')">' + v + '<small>' + label + '</small></button>';
-  return '<div class="card big ' + s + '" id="k' + x.row + '">' +
+  return '<div class="card big ' + s + '" id="k' + x.row + '">' + spBadge(x.shiire) +
     '<div class="name">' + esc(x.name) + '</div>' +
-    '<div class="meta">' + esc(x.kubun) + '・' + esc(x.maker) + '　' + esc(x.supplier) + '　ケース ' + esc(x.caseNote) + '</div>' +
+    '<div class="meta">' + esc(x.kubun) + '・' + esc(x.maker) + '　ケース ' + esc(x.caseNote) + '</div>' +
     '<div class="center" style="margin-top:8px"><span class="badge ' + b + '">' + t + '</span>' +
     '<div class="small">予定 ' + plan + ' ケース（バラ ' + (x.plannedBara === null ? '?' : x.plannedBara) + '）' + (x.kenpin !== null ? '　検品数 ' + x.kenpin : '') + '</div></div>' +
     '<div class="label">📦 届いた数を選んでね</div>' +
@@ -366,6 +368,11 @@ async function kSave(row, jan, ballSize) {
   finally { saving = false; }
 }
 const doneX = {};
+function spBadge(v) {
+  if (!v) return '';
+  const c = v === '種清' ? 'sp-tane' : v === 'カナカン' ? 'sp-kana' : 'sp-other';
+  return '<span class="sp ' + c + '">' + (v === '種清' ? '🟢 ' : v === 'カナカン' ? '🔵 ' : '') + esc(v) + '</span>';
+}
 function doneCard(x, note) {
   doneX[x.row] = x;
   const [b, t] = kashiState(x);
@@ -373,7 +380,8 @@ function doneCard(x, note) {
     '<div class="center" style="font-size:52px;line-height:1">✅</div>' +
     '<div class="center name" style="font-size:22px;margin-top:6px">保存しました！</div>' +
     '<div class="center" style="margin-top:6px"><span class="badge ' + b + '">' + t + '</span></div>' +
-    '<div class="center small" style="margin-top:8px">' + esc(x.name) + '<br>' + esc(note || '') + '　検品数 ' + (x.kenpin === null ? '?' : x.kenpin) + (x.expiry ? '　📅 ' + esc(x.expiry) : '') + '</div>' +
+    '<div class="center" style="margin-top:8px">' + spBadge(x.shiire) + '</div>' +
+    '<div class="center small">' + esc(x.name) + '<br>' + esc(note || '') + '　検品数 ' + (x.kenpin === null ? '?' : x.kenpin) + (x.expiry ? '　📅 ' + esc(x.expiry) : '') + '</div>' +
     '<label class="cam" for="photo" style="margin-top:16px">次の商品を撮る<small>この商品はもう保存ずみ</small></label>' +
     '<div class="btns"><button class="btn sub" onclick="reopen(' + x.row + ')">✏️ 数を直す</button></div></div>';
 }
