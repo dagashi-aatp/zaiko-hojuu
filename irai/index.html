@@ -153,7 +153,7 @@ $("cam").addEventListener("change",function(e){
 });
 
 function find(id){for(var i=0;i<items.length;i++)if(items[i].id===id)return items[i]}
-function patch(id,p){var it=find(id);if(it){for(var k in p)it[k]=p[k];if(p.st==="発注済み"){it.orderedAt=Date.now();it.arrivedAt=0}if(p.st==="届いた")it.arrivedAt=Date.now();if(p.st==="依頼"){it.orderedAt=0;it.arrivedAt=0}render()}run("update",[id,p],setItems)}
+function patch(id,p){msg("");var it=find(id);if(it){for(var k in p)it[k]=p[k];if(p.st==="発注済み"){it.orderedAt=Date.now();it.arrivedAt=0}if(p.st==="届いた")it.arrivedAt=Date.now();if(p.st==="依頼"){it.orderedAt=0;it.arrivedAt=0}render()}run("update",[id,p],setItems)}
 
 function card(id){
   var d=document.createElement("article");d.className="it";
