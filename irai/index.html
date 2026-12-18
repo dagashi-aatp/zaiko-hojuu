@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>依頼</title>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-title" content="依頼">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#7cc8ff">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef7ff;--card:#fff;--ink:#1c2040;--mut:#6b6f86;--y:#7cc8ff;--pink:#ff4f8b;--line:#cfe5f7;--ok:#1f9d6b;--or:#ff9f1c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "M PLUS Rounded 1c",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:14px;min-height:44px}
+input{font:inherit;font-size:16px;color:inherit}
+header{background:var(--y);padding:calc(16px + env(safe-area-inset-top)) 16px 20px;position:sticky;top:0;z-index:5}
+header .in{max-width:900px;margin:auto;display:flex;flex-wrap:wrap;align-items:center;gap:12px;justify-content:space-between}
+h1{font-size:clamp(24px,6vw,36px);line-height:1.05;margin:0;font-weight:800}
+header p{margin:4px 0 0;font-size:13px}
+.shoot{display:inline-flex;align-items:center;gap:10px;background:var(--ink);color:#fff;padding:12px 22px;border-radius:999px;font-weight:800;font-size:18px;cursor:pointer;min-height:56px;position:relative}
+.shoot svg{width:26px;height:26px}
+.shoot input{position:absolute;inset:0;opacity:0;width:100%}
+main{max-width:900px;margin:auto;padding:16px}
+.tabs{display:flex;gap:8px;margin:0 0 14px}
+.tabs button{flex:1;padding:0 4px;background:var(--card);border:2px solid var(--line);font-weight:800}
+.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tabs b{display:inline-block;min-width:1.8em;margin-left:6px;padding:0 6px;border-radius:99px;background:var(--pink);color:#fff;font-size:14px}
+.tabs .o b{background:var(--or)}.tabs .d b{background:var(--ok)}
+.msg{padding:10px 14px;border-radius:12px;background:var(--card);border:2px dashed var(--line);color:var(--mut);margin-bottom:12px;font-size:14px}
+.msg:empty{display:none}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:14px}
+.it{background:var(--card);border-radius:18px;overflow:hidden;border:2px solid var(--line);display:flex;flex-direction:column}
+.ph{aspect-ratio:4/3;background:var(--line);position:relative}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.bd{padding:12px;display:grid;gap:8px}
+.nm,.nt{width:100%;border:2px solid var(--line);border-radius:10px;padding:8px 10px;background:transparent}
+.nm{font-weight:800}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.qty{display:flex;align-items:center;border:2px solid var(--line);border-radius:12px}
+.qty button{width:44px;background:none;font-size:22px;font-weight:800}
+.qty span{min-width:2.4em;text-align:center;font-weight:800;font-size:18px}
+.got{flex:1;background:var(--pink);color:#fff;font-weight:800;font-size:18px}
+.sm{background:none;color:var(--mut);font-size:14px;padding:0 8px;text-decoration:underline;margin-left:auto}
+.it.ord .got{background:var(--ok)}
+.it.ord .ph::after{content:"発注済み";position:absolute;left:10px;top:10px;background:var(--or);color:#fff;font-size:15px;font-weight:800;padding:2px 12px;border-radius:99px}
+.it.arr{opacity:.62}
+.it.arr .ph::after{content:"届いた";position:absolute;inset:0;display:grid;place-items:center;background:rgba(31,157,107,.55);color:#fff;font-size:34px;font-weight:800}
+.it.arr .got{background:var(--line);color:var(--ink)}
+.when{font-size:12px;color:var(--mut)}
+.empty{grid-column:1/-1;text-align:center;color:var(--mut);padding:40px 10px}
+.foot{display:flex;justify-content:flex-end;margin-top:16px}
+.foot[hidden]{display:none}
+.clr{background:var(--card);border:2px solid var(--line);padding:0 16px;font-weight:800}
+.help{margin-top:28px;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:4px 14px}
+.help summary{font-weight:800;min-height:44px;display:flex;align-items:center;cursor:pointer}
+.help p{font-size:15px;margin:8px 0 12px}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.jan{display:inline-flex;align-items:center;gap:8px;background:#fff;color:var(--ink);padding:12px 18px;border-radius:999px;font-weight:800;font-size:18px;min-height:56px;border:3px solid var(--ink)}
+.jan svg{width:26px;height:26px}
+.janbox{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px;display:grid;gap:10px}
+.janbox[hidden]{display:none}
+.janbox .row input{flex:1;min-width:0;border:2px solid var(--line);border-radius:12px;padding:10px 12px;font-size:20px;letter-spacing:1px}
+.janbox .go{background:var(--pink);color:#fff;font-weight:800;padding:0 18px}
+.janbox .cam2{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;background:var(--ink);color:#fff;border-radius:12px;min-height:48px;font-weight:800;cursor:pointer}
+.janbox .cam2 input{position:absolute;inset:0;opacity:0}
+.janbox small{color:var(--mut)}
+.addph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--ink);font-weight:800;cursor:pointer}
+.addph input{position:absolute;inset:0;opacity:0}
+.addph[hidden]{display:none}
+.unit{display:flex;border:2px solid var(--line);border-radius:12px;overflow:hidden}
+.unit button{flex:1;background:none;border-radius:0;font-weight:800;font-size:15px;min-height:40px}
+.unit button.on{background:var(--ink);color:#fff}
+.meta{font-size:13px;color:var(--mut);display:flex;gap:10px;flex-wrap:wrap}
+.meta b{color:var(--ink);background:var(--y);padding:0 8px;border-radius:99px}
+.dlg{position:fixed;inset:0;background:rgba(10,12,30,.55);display:none;place-items:center;padding:16px;z-index:9}
+.dlg.on{display:grid}
+.dlg>div{background:var(--card);border-radius:18px;padding:20px;max-width:380px;width:100%}
+.dlg .row{justify-content:flex-end;margin-top:14px}
+.dlg button{padding:0 18px;font-weight:800;background:var(--line)}
+.dlg .yes{background:var(--pink);color:#fff}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <div><h1>依頼</h1><p>発注してほしい物を、JANか写真で入れてください。発注したら「発注した！」、届いたら「届いた！」を押します。</p></div>
+  <div class="btns"><button class="jan" id="janBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6v12M7 6v12M10 6v12M14 6v12M16 6v12M20 6v12"/></svg>JAN</button><label class="shoot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.6"/></svg>写真をとる<input id="cam" type="file" accept="image/*" multiple></label></div>
+</div></header>
+<main>
+  <div class="tabs">
+    <button id="tTodo" class="on">依頼<b id="nTodo">0</b></button>
+    <button id="tOrd" class="o">発注済み<b id="nOrd">0</b></button>
+    <button id="tDone" class="d">届いた<b id="nDone">0</b></button>
+  </div>
+  <div class="janbox" id="janBox" hidden>
+    <label class="cam2"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.6"/></svg>バーコードを写真でとる<input id="janCam" type="file" accept="image/*"></label>
+    <div class="row"><input id="janIn" inputmode="numeric" autocomplete="off" placeholder="JANを入力（バーコードリーダーでもOK）"><button class="go" id="janGo">足す</button></div>
+    <small>バーコードが画面いっぱいに入るように、まっすぐとってください。</small>
+  </div>
+  <div class="msg" id="msg">読みこみ中…</div>
+  <div id="list"></div>
+  <div class="foot" id="foot" hidden><button class="clr" id="clear">「届いた」を全部消す</button></div>
+  <details class="help">
+    <summary>スマホのホーム画面に入れるには</summary>
+    <p><b>iPhone（Safari）</b><br>① 下のまん中の「共有」ボタン（四角から上向きの矢印）を押す<br>② 「ホーム画面に追加」を押す<br>③ 右上の「追加」を押す</p>
+    <p><b>Android（Chrome）</b><br>① 右上の「︙」を押す<br>② 「ホーム画面に追加」を押す<br>③ 「追加」を押す</p>
+    <p>ホーム画面の「依頼」アイコンから、アプリのように開けます。</p>
+  </details>
+</main>
+<div class="dlg" id="dlg"><div><p id="dlgText"></p><div class="row"><button id="dlgNo">やめる</button><button class="yes" id="dlgYes">消す</button></div></div></div>
+
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var items=[],view="todo",els={},pics={},onYes=null,pending=0;
+function msg(t){$("msg").textContent=t||""}
+var API="https://script.google.com/macros/s/AKfycbwXSRydNMjsju_1ciGAQSLqcfoFiVVGBsHh3R1oDKDvPzpgLPJrn-T30bZm3lYT9x2v1Q/exec";
+function call(fn,args){return fetch(API,{method:"POST",body:JSON.stringify({fn:fn,args:args||[]}),credentials:"omit",redirect:"follow"}).then(function(r){return r.json()}).then(function(j){if(!j.ok)throw new Error(j.error);return j.v})}
+function run(fn,args,ok){
+  pending++;
+  call(fn,args).then(function(v){pending--;if(ok)ok(v)},function(e){pending--;msg("うまくいきませんでした："+(e&&e.message||e))});
+}
+function setItems(v){items=v||[];render()}
+function refresh(){if(pending||document.hidden)return;var a=document.activeElement;if(a&&a.tagName==="INPUT"&&a.type!=="file")return;run("list",[],function(v){msg("");setItems(v)})}
+
+function shrink(file,cb){
+  var url=URL.createObjectURL(file),img=new Image();
+  img.onload=function(){
+    var s=Math.min(1,1000/Math.max(img.width,img.height)),c=document.createElement("canvas");
+    c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);
+    c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+    URL.revokeObjectURL(url);cb(c.toDataURL("image/jpeg",0.75));
+  };
+  img.onerror=function(){msg("この写真は読めませんでした");};
+  img.src=url;
+}
+$("cam").addEventListener("change",function(e){
+  var fs=[].slice.call(e.target.files);e.target.value="";
+  if(!fs.length)return;
+  setView("todo");
+  fs.forEach(function(f){
+    msg("写真を読んでいます…");
+    readCode(f,function(code){
+      if(code){addJan(code);return}
+      msg("写真を保存しています…");
+      shrink(f,function(d){run("add",[d],function(v){msg("");setItems(v)})});
+    });
+  });
+});
+
+function find(id){for(var i=0;i<items.length;i++)if(items[i].id===id)return items[i]}
+function patch(id,p){var it=find(id);if(it){for(var k in p)it[k]=p[k];if(p.st==="発注済み"){it.orderedAt=Date.now();it.arrivedAt=0}if(p.st==="届いた")it.arrivedAt=Date.now();if(p.st==="依頼"){it.orderedAt=0;it.arrivedAt=0}render()}run("update",[id,p],setItems)}
+
+function card(id){
+  var d=document.createElement("article");d.className="it";
+  d.innerHTML='<div class="ph"><img alt="商品の写真"><label class="addph" hidden><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.6"/></svg>写真を足す<input type="file" accept="image/*"></label></div><div class="bd"><div class="meta"><span class="jn"></span><b class="lc"></b></div><input class="nm" placeholder="商品名（わかれば）"><input class="nt" placeholder="メモ（味・色・いつまでに など）"><div class="row"><div class="qty"><button class="mn" aria-label="減らす">−</button><span class="q"></span><button class="pl" aria-label="増やす">＋</button></div><button class="got"></button></div><div class="unit"><button data-u="個">個</button><button data-u="ボール">ボール</button><button data-u="ケース">ケース</button></div><div class="row"><span class="when"></span><button class="sm back" hidden>依頼にもどす</button><button class="sm del">このカードを消す</button></div></div>';
+  d.querySelector(".addph input").addEventListener("change",function(e){var f=e.target.files[0];e.target.value="";if(!f)return;msg("写真を保存しています…");shrink(f,function(u){var im=d.querySelector("img");im.src=u;d.querySelector(".addph").hidden=true;run("setPhoto",[id,u],function(v){msg("");setItems(v)})})});
+  d.querySelector(".nm").addEventListener("change",function(e){patch(id,{name:e.target.value.trim()})});
+  d.querySelector(".nt").addEventListener("change",function(e){patch(id,{note:e.target.value.trim()})});
+  d.querySelector(".mn").onclick=function(){var q=find(id).qty;if(q>1)patch(id,{qty:q-1})};
+  d.querySelector(".pl").onclick=function(){patch(id,{qty:find(id).qty+1})};
+  [].forEach.call(d.querySelectorAll(".unit button"),function(b){b.onclick=function(){patch(id,{unit:b.dataset.u})}});
+  d.querySelector(".got").onclick=function(){var s=find(id).st;patch(id,{st:s==="依頼"?"発注済み":s==="発注済み"?"届いた":"発注済み"})};
+  d.querySelector(".back").onclick=function(){patch(id,{st:"依頼"})};
+  d.querySelector(".del").onclick=function(){ask("このカードを消しますか？",function(){items=items.filter(function(x){return x.id!==id});render();run("remove",[[id]],setItems)})};
+  return d;
+}
+function loadPic(it,img){
+  if(pics[it.photo]){img.src=pics[it.photo];return}
+  if(pics[it.photo]===0)return;pics[it.photo]=0;
+  call("photo",[it.photo]).then(function(u){pics[it.photo]=u;var e=els[it.id];if(e)e.querySelector("img").src=u},function(){delete pics[it.photo]});
+}
+function paint(it){
+  var d=els[it.id];
+  var img=d.querySelector("img");if(!img.getAttribute("src")){if(it.photo)loadPic(it,img);else if(it.img)img.src=it.img;}
+  d.querySelector(".addph").hidden=!!(it.photo||it.img||img.getAttribute("src"));
+  d.querySelector(".jn").textContent=it.jan?"JAN "+it.jan:"";d.querySelector(".lc").hidden=true;
+  var nm=d.querySelector(".nm"),nt=d.querySelector(".nt");
+  if(document.activeElement!==nm)nm.value=it.name||"";
+  if(document.activeElement!==nt)nt.value=it.note||"";
+  var u=it.unit||"個";d.querySelector(".q").textContent=it.qty+u;[].forEach.call(d.querySelectorAll(".unit button"),function(b){b.className=b.dataset.u===u?"on":""});
+  d.querySelector(".got").textContent=it.st==="依頼"?"発注した！":it.st==="発注済み"?"届いた！":"もどす";
+  d.classList.toggle("ord",it.st==="発注済み");d.classList.toggle("arr",it.st==="届いた");
+  d.querySelector(".back").hidden=it.st!=="発注済み";
+  d.querySelector(".when").textContent="依頼 "+fmt(it.at)+(it.orderedAt?"・発注 "+fmt(it.orderedAt):"")+(it.arrivedAt?"・届いた "+fmt(it.arrivedAt):"");
+}
+function fmt(t){if(!t)return"";var d=new Date(t);return(d.getMonth()+1)+"/"+d.getDate()}
+function render(){
+  var list=$("list");
+  var todo=items.filter(function(x){return x.st==="依頼"}).sort(function(a,b){return a.at-b.at});
+  var ord=items.filter(function(x){return x.st==="発注済み"}).sort(function(a,b){return a.orderedAt-b.orderedAt});
+  var done=items.filter(function(x){return x.st==="届いた"}).sort(function(a,b){return b.arrivedAt-a.arrivedAt});
+  $("nTodo").textContent=todo.length;$("nOrd").textContent=ord.length;$("nDone").textContent=done.length;
+  var show=view==="todo"?todo:view==="ord"?ord:done,want={};
+  show.forEach(function(x){want[x.id]=1});
+  var ids={};items.forEach(function(x){ids[x.id]=1});
+  for(var k in els){if(!ids[k]){els[k].remove();delete els[k]}else if(!want[k]&&els[k].parentNode)els[k].remove()}
+  var e=list.querySelector(".empty");if(e)e.remove();
+  show.forEach(function(it,i){if(!els[it.id])els[it.id]=card(it.id);paint(it);if(list.children[i]!==els[it.id])list.insertBefore(els[it.id],list.children[i]||null)});
+  if(!show.length){var p=document.createElement("p");p.className="empty";p.textContent=view==="todo"?"依頼はまだありません。上の「JAN」か「写真をとる」から入れてください。":view==="ord"?"発注済みで届いていない物はありません。":"「届いた」物はまだありません。";list.appendChild(p)}
+  $("foot").hidden=!(view==="done"&&done.length);
+}
+function setView(v){view=v;$("tTodo").className=v==="todo"?"on":"";$("tOrd").className="o"+(v==="ord"?" on":"");$("tDone").className="d"+(v==="done"?" on":"");render()}
+$("tOrd").onclick=function(){setView("ord")};
+$("tTodo").onclick=function(){setView("todo")};
+$("tDone").onclick=function(){setView("done")};
+function ask(t,fn){$("dlgText").textContent=t;onYes=fn;$("dlg").className="dlg on"}
+$("dlgNo").onclick=function(){$("dlg").className="dlg"};
+$("dlgYes").onclick=function(){$("dlg").className="dlg";var f=onYes;onYes=null;if(f)f()};
+$("clear").onclick=function(){
+  var ids=items.filter(function(x){return x.st==="届いた"}).map(function(x){return x.id});
+  ask("「届いた」の"+ids.length+"件を消しますか？",function(){items=items.filter(function(x){return x.st!=="届いた"});render();run("remove",[ids],setItems)});
+};
+$("janBtn").onclick=function(){var b=$("janBox");b.hidden=!b.hidden;if(!b.hidden)$("janIn").focus()};
+function addJan(code){
+  code=String(code||"").replace(/\D/g,"");
+  if(code.length<8){msg("JANが読めませんでした。もう一度とるか、数字を入れてください。");return}
+  msg("JAN "+code+" をさがしています…");setView("todo");
+  run("addJan",[code],function(r){setItems(r.items);var f=r.found;msg(f.name?"「"+f.name+"」を"+(r.dup?"もう1つ足しました（数を＋1）":"依頼しました"):"JAN "+code+" はシートに見つかりませんでした。カードに商品名を入れてください。");$("janIn").value=""})
+}
+$("janGo").onclick=function(){addJan($("janIn").value)};
+$("janIn").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();addJan(this.value)}});
+var zx=null,zxFail=false;
+function loadZx(cb){if(zx)return cb(true);if(zxFail)return cb(false);var sc=document.createElement("script");sc.src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js";sc.onload=function(){try{zx=new ZXing.BrowserMultiFormatReader();cb(true)}catch(e){zxFail=true;cb(false)}};sc.onerror=function(){zxFail=true;cb(false)};document.head.appendChild(sc)}
+function readCode(f,cb){
+  loadZx(function(ok){
+    if(!ok)return cb(null);
+    var url=URL.createObjectURL(f),img=new Image();
+    img.onerror=function(){cb(null)};
+    img.onload=function(){
+      var tries=[1400,900,2000],i=0;
+      (function next(){
+        if(i>=tries.length)return cb(null);
+        var s=Math.min(1,tries[i++]/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=img.width*s;c.height=img.height*s;c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+        var im2=new Image();im2.onload=function(){zx.decodeFromImageElement(im2).then(function(r){var t=String(r.getText()).replace(/\D/g,"");if(t.length>=8)cb(t);else next()},function(){next()})};im2.src=c.toDataURL("image/jpeg",.9);
+      })();
+    };
+    img.src=url;
+  });
+}
+$("janCam").addEventListener("change",function(e){
+  var f=e.target.files[0];e.target.value="";if(!f)return;
+  msg("バーコードを読んでいます…");
+  readCode(f,function(code){if(code)addJan(code);else msg("バーコードが読めませんでした。近づけてとり直すか、数字を入れてください。")});
+});
+run("list",[],function(v){msg("");setItems(v)});
+setInterval(refresh,10000);
+document.addEventListener("visibilitychange",refresh);
+})();
+</script>
+</body>
+</html>
