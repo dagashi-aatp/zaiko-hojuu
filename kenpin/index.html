@@ -113,7 +113,7 @@
     </div>
     <div id="msg"></div>
     <div id="result"></div>
-    <div class="hint">🎀 雑貨は撮るたびに1個ふえます（まとめて足すボタンもあります）<br>🍬 お菓子・ドリンクはケースかボールの数を押すだけ<br>🆕 まだ登録されていない商品は、その場で登録できます（スマレジ登録待ちにも入ります）</div>
+    <div class="hint">🎀 雑貨は撮るたびに1個ふえます（まとめて足すボタンもあります）<br>🍬 お菓子・ドリンクはケースかボールの数を押すだけ<br>🆕 まだ登録されていない商品は、その場で登録できます（スマレジに登録するかも聞きます）</div>
   </section>
 
   <section id="p-list" style="display:none">
@@ -378,7 +378,18 @@ async function openKashi(jan) {
 }
 
 /* ---------- まだ登録されていない商品 ---------- */
-let newItem = null;
+let newItem = null, lastReg = null;
+async function smYes() {
+  const v = $('sm_price').value;
+  if (!Number(v)) { if (!confirm('値段が空です。このまま登録待ちに入れますか？')) return; }
+  busy(true, 'スマレジ登録待ちに入れています…');
+  try {
+    const sm = await call('smaregiQueue', Object.assign({}, lastReg, { priceOverride: v }));
+    busy(false);
+    $('smq').outerHTML = '<div class="msg info">🧾 スマレジに登録します（税込 ' + (sm.price == null ? '?' : sm.price) + ' 円）✨</div>';
+  } catch (err) { busy(false); msg('エラー：' + esc(err.message || err), 'err'); }
+}
+function smNo() { const el = $('smq'); if (el) el.outerHTML = '<div class="small center">スマレジには登録しませんでした</div>'; }
 function newCard(u, genres) {
   newItem = Object.assign({ kind: u.found ? (u.kind || 'kashi') : 'zakka' }, u, { genres: genres });
   return '<div class="card big new" id="newcard">' + newBody() + '</div>';
@@ -448,8 +459,14 @@ async function registerNew() {
     busy(false);
     if (r.zakka.length) r.added = r.zakka[r.zakka.length - 1];
     last = r; render(r);
+    msg('検品表に登録しました 🎉 ' + esc(d.name), 'info');
+    lastReg = d;
     const sm = r.smaregi || {};
-    msg('登録しました 🎉 ' + esc(d.name) + '<br><span style="font-weight:500">🧾 スマレジ登録待ちに入れました（' + (sm.price ? '税込 ' + sm.price + ' 円・' : '') + esc(sm.how || '') + '）</span>', 'info');
+    $('result').insertAdjacentHTML('afterbegin',
+      '<div class="card big new" id="smq"><div class="name">🧾 スマレジに登録しますか？</div>' +
+      '<div class="small">' + esc(d.name) + '　' + esc(sm.how || '') + '</div>' +
+      '<label class="f">スマレジの値段（税込）<input id="sm_price" inputmode="numeric" value="' + (sm.price == null ? '' : sm.price) + '"></label>' +
+      '<div class="btns"><button class="btn ok" onclick="smYes()">はい</button><button class="btn sub" onclick="smNo()">いいえ</button></div></div>');
   } catch (err) { busy(false); msg('エラー：' + esc(err.message || err), 'err'); }
 }
 </script>
