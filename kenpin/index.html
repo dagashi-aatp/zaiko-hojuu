@@ -87,6 +87,7 @@
   @keyframes pop { 0% { transform:scale(.6); } 70% { transform:scale(1.15); } 100% { transform:scale(1); } }
   .badge.b-ok { animation:pop .4s ease; }
   canvas { display:none; }
+  .done { background:var(--mint); color:#fff; font-weight:800; font-size:18px; text-align:center; padding:12px; border-radius:18px; margin-bottom:12px; animation:pop .4s ease; }
   .hint { background:#fff; border-radius:20px; padding:10px 14px; font-size:13px; color:#a07a88; border:2px dashed var(--line); margin-top:16px; line-height:1.6; }
 </style>
 </head>
@@ -120,6 +121,7 @@
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let last = null; // 最後に撮った結果
+let saving = false, lastZDelta = 1;
 
 
 function busy(on, text) { $('busy').style.display = on ? 'flex' : 'none'; if (text) $('busy').textContent = text; }
@@ -237,6 +239,7 @@ async function go(code) {
   if (!code) return;
   busy(true, 'シートを探しています…');
   try {
+    lastZDelta = 1;
     const r = await call('scan', code, true);
     busy(false);
     last = r;
@@ -272,6 +275,7 @@ function render(r) {
     const x = r.added, [b, t, s] = zakkaState(x);
     beep(/OK|あと/.test(t));
     out.push('<div class="card big ' + s + '">' +
+      '<div class="done">✅ ' + (lastZDelta > 0 ? '+' : '') + lastZDelta + ' 個 入れました（いま ' + (x.got || 0) + ' 個）</div>' +
       '<div class="row">' + (x.img ? '<img src="' + esc(x.img) + '">' : '') +
       '<div><div class="name">' + esc(x.name) + '</div><div class="meta">雑貨・' + esc(x.genre) + '　' + esc(x.supplier) + '　購入日 ' + esc(x.buyDate) + '</div></div></div>' +
       '<div class="count">' + (x.got || 0) + ' <small>/ 仕入れ ' + (x.planned === null ? '?' : x.planned) + ' 個</small></div>' +
@@ -328,9 +332,11 @@ function pickBara(row, v) {
 }
 
 async function zAdd(row, jan, d) {
+  if (saving) return; saving = true;
   busy(true, '保存中…');
-  try { const x = await call('zakkaAdd', row, jan, d); busy(false); last.added = x; render(last); }
+  try { const x = await call('zakkaAdd', row, jan, d); busy(false); lastZDelta = d; last.added = x; render(last); }
   catch (err) { busy(false); msg('エラー：' + esc(err.message || err), 'err'); }
+  finally { saving = false; }
 }
 async function zSet(row, jan) {
   const v = prompt('入荷数を打ってください（空にすると消えます）', last && last.added ? (last.added.got || '') : '');
@@ -347,16 +353,31 @@ async function kSave(row, jan, ballSize) {
   if (c.k === 'case') { data.cases = c.n; note = c.n + ' ケース'; }
   else if (c.k === 'ball') { data.bara = c.n * ballSize; note = c.n + ' ボール（' + data.bara + ' 個）'; }
   else { data.bara = c.n; note = c.n + ' 個'; }
+  if (saving) return; saving = true;
   busy(true, '保存中…');
   try {
     const x = await call('kashiSave', row, jan, data);
     busy(false);
     const [b, t] = kashiState(x);
     beep(/OK/.test(t));
-    const el = $('k' + row); if (el) el.outerHTML = kashiCard(x, 1);
-    msg(note + ' で' + (/OK/.test(t) ? '保存しました。OKです 🎉' : '保存しました（' + t + '）'), /OK/.test(t) ? 'info' : 'err');
+    const el = $('k' + row); if (el) el.outerHTML = doneCard(x, note);
+    msg('');
   } catch (err) { busy(false); msg('エラー：' + esc(err.message || err), 'err'); }
+  finally { saving = false; }
 }
+const doneX = {};
+function doneCard(x, note) {
+  doneX[x.row] = x;
+  const [b, t] = kashiState(x);
+  return '<div class="card big s-ok" id="k' + x.row + '">' +
+    '<div class="center" style="font-size:52px;line-height:1">✅</div>' +
+    '<div class="center name" style="font-size:22px;margin-top:6px">保存しました！</div>' +
+    '<div class="center" style="margin-top:6px"><span class="badge ' + b + '">' + t + '</span></div>' +
+    '<div class="center small" style="margin-top:8px">' + esc(x.name) + '<br>' + esc(note || '') + '　検品数 ' + (x.kenpin === null ? '?' : x.kenpin) + (x.expiry ? '　📅 ' + esc(x.expiry) : '') + '</div>' +
+    '<label class="cam" for="photo" style="margin-top:16px">次の商品を撮る<small>この商品はもう保存ずみ</small></label>' +
+    '<div class="btns"><button class="btn sub" onclick="reopen(' + x.row + ')">✏️ 数を直す</button></div></div>';
+}
+function reopen(row) { const el = $('k' + row); if (el && doneX[row]) el.outerHTML = kashiCard(doneX[row], 1); }
 function refreshListIfOpen() {}
 
 /* ---------- まだの物 ---------- */
@@ -468,12 +489,16 @@ async function registerNew() {
     if (!d.genre) { msg('ジャンルを選んでね', 'err'); return; }
     Object.assign(d, { price: u.price, qty: u.qty, planned: u.planned });
   }
+  if (saving) return; saving = true;
   busy(true, '登録しています…');
   try {
     const r = await call('register', d);
     busy(false);
-    if (r.zakka.length) r.added = r.zakka[r.zakka.length - 1];
-    last = r; render(r);
+    if (r.zakka.length) { r.added = r.zakka[r.zakka.length - 1]; lastZDelta = Number(d.qty) || 0; last = r; render(r); }
+    else {
+      const x = r.kashi.find(k => k.row === r.kashiTarget) || r.kashi[r.kashi.length - 1];
+      $('result').innerHTML = x ? doneCard(x, d.bara + ' 個') : '';
+    }
     let note = '';
     if (u.toSmaregi) {
       try {
@@ -483,6 +508,7 @@ async function registerNew() {
     }
     msg('登録しました 🎉 ' + esc(d.name) + note, 'info');
   } catch (err) { busy(false); msg('エラー：' + esc(err.message || err), 'err'); }
+  finally { saving = false; }
 }
 </script>
 </body>
