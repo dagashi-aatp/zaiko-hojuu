@@ -87,6 +87,8 @@
   @keyframes pop { 0% { transform:scale(.6); } 70% { transform:scale(1.15); } 100% { transform:scale(1); } }
   .badge.b-ok { animation:pop .4s ease; }
   canvas { display:none; }
+  .warn { background:#ffe4e5; color:var(--ng); font-weight:800; font-size:16px; padding:10px 12px; border-radius:16px; margin-top:10px; border:2px solid var(--ng); }
+  .done.ng { background:var(--ng); }
   .done { background:var(--mint); color:#fff; font-weight:800; font-size:18px; text-align:center; padding:12px; border-radius:18px; margin-bottom:12px; animation:pop .4s ease; }
   .sp { display:inline-block; padding:6px 16px; border-radius:14px; font-weight:800; font-size:17px; color:#fff; margin-bottom:8px; }
   .sp-tane { background:#2fb36b; } .sp-kana { background:#3b8cf0; } .sp-other { background:#a07a88; }
@@ -277,7 +279,9 @@ function render(r) {
     const x = r.added, [b, t, s] = zakkaState(x);
     beep(/OK|あと/.test(t));
     out.push('<div class="card big ' + s + '">' +
-      '<div class="done">✅ ' + (lastZDelta > 0 ? '+' : '') + lastZDelta + ' 個 入れました（いま ' + (x.got || 0) + ' 個）</div>' +
+      '<div class="done' + (x.planned !== null && x.got > x.planned ? ' ng' : '') + '">' + (x.planned !== null && x.got > x.planned ? '⚠️ ' : '✅ ') + (lastZDelta > 0 ? '+' : '') + lastZDelta + ' 個 入れました（いま ' + (x.got || 0) + ' 個）</div>' +
+      (x.planned !== null && x.got > x.planned ? '<div class="warn center">仕入れ数より ' + (x.got - x.planned) + ' 個 多いです（仕入れ ' + x.planned + ' 個）</div>' : '') +
+      (x.planned === null ? '<div class="warn center">仕入れ数が入っていない商品です</div>' : '') +
       '<div class="row">' + (x.img ? '<img src="' + esc(x.img) + '">' : '') +
       '<div><div class="name">' + esc(x.name) + '</div><div class="meta">雑貨・' + esc(x.genre) + '　' + esc(x.supplier) + '　購入日 ' + esc(x.buyDate) + '</div></div></div>' +
       '<div class="count">' + (x.got || 0) + ' <small>/ 仕入れ ' + (x.planned === null ? '?' : x.planned) + ' 個</small></div>' +
@@ -301,6 +305,7 @@ function render(r) {
 function kashiCard(x, n) {
   const [b, t, s] = kashiState(x);
   const plan = x.orderCases === null ? '?' : x.orderCases;
+  rowsX[x.row] = x;
   if (!sel[x.row]) sel[x.row] = x.gotCases !== null ? { k: 'case', n: x.gotCases } : (x.orderCases !== null ? { k: 'case', n: x.orderCases } : null);
   const cur = sel[x.row] || {};
   const btn = (k, v, label) => '<button class="' + (cur.k === k && cur.n === v ? 'now' : '') + '" onclick="pick(' + x.row + ',\'' + k + '\',' + v + ')">' + v + '<small>' + label + '</small></button>';
@@ -313,24 +318,46 @@ function kashiCard(x, n) {
     '<div class="qty">' + [1, 2, 3, 4, 5, 6].map(v => btn('case', v, 'ケース')).join('') + '</div>' +
     (x.ballSize ? '<div class="qty ball">' + [1, 2, 3, 4, 5, 10].map(v => btn('ball', v, 'ボール')).join('') + '</div>' : '') +
     '<label class="f">ほかの数（バラで）<input id="kb' + x.row + '" inputmode="numeric" placeholder="例 100" value="' + (cur.k === 'bara' ? cur.n : '') + '" oninput="pickBara(' + x.row + ',this.value)"></label>' +
+    '<div id="kw' + x.row + '">' + warnHtml(x, cur) + '</div>' +
     '<label class="f">📅 賞味期限（例 27418、271018、27/9）<input id="ke' + x.row + '" inputmode="numeric" value="' + esc(x.expiryRaw) + '"></label>' +
     (x.expiry ? '<div class="small">いま入っている賞味期限：' + esc(x.expiry) + '</div>' : '') +
     '<div class="btns"><button class="btn ok" style="font-size:19px;padding:16px" onclick="kSave(' + x.row + ',\'' + x.jan + '\',' + (x.ballSize || 0) + ')">✅ これで保存</button></div>' +
     (n > 1 ? '<p class="small">同じJANの行が ' + n + ' 行あります。まだ検品していない行（' + x.row + '行目）を出しています。</p>' : '') +
     '</div>';
 }
-const sel = {};
+const sel = {}, rowsX = {};
+function selBara(x, c) {
+  if (!c || !c.n) return null;
+  if (c.k === 'case') { const per = x.orderCases && x.plannedBara ? x.plannedBara / x.orderCases : null; return per ? c.n * per : null; }
+  if (c.k === 'ball') return x.ballSize ? c.n * x.ballSize : null;
+  return c.n;
+}
+function warnHtml(x, c) {
+  if (x.plannedBara === null) return '<div class="warn">⚠️ 入荷予定にない商品です（数を確認してね）</div>';
+  if (!c || !c.n) return '';
+  if (c.k === 'case' && x.orderCases !== null) {
+    if (c.n === x.orderCases) return '';
+    return '<div class="warn">⚠️ 予定とちがいます：予定 ' + x.orderCases + ' ケース → ' + c.n + ' ケース</div>';
+  }
+  const b = selBara(x, c);
+  if (b === null || b === x.plannedBara) return '';
+  const d = b - x.plannedBara;
+  return '<div class="warn">⚠️ 予定とちがいます：予定 ' + x.plannedBara + ' 個 → ' + b + ' 個（' + (d > 0 ? '+' : '') + d + '）</div>';
+}
+function updWarn(row) { const w = $('kw' + row); if (w && rowsX[row]) w.innerHTML = warnHtml(rowsX[row], sel[row]); }
 function pick(row, k, v) {
   sel[row] = { k: k, n: v };
   const el = $('k' + row);
   el.querySelectorAll('.qty button').forEach(b => b.classList.remove('now'));
   event.currentTarget.classList.add('now');
   $('kb' + row).value = '';
+  updWarn(row);
 }
 function pickBara(row, v) {
   if (String(v).trim() === '') return;
   sel[row] = { k: 'bara', n: Number(v) };
   $('k' + row).querySelectorAll('.qty button').forEach(b => b.classList.remove('now'));
+  updWarn(row);
 }
 
 async function zAdd(row, jan, d) {
@@ -361,7 +388,8 @@ async function kSave(row, jan, ballSize) {
     const x = await call('kashiSave', row, jan, data);
     busy(false);
     const [b, t] = kashiState(x);
-    beep(/OK/.test(t));
+    beep(/^OK/.test(x.hantei));
+    if (!/^OK/.test(x.hantei) && navigator.vibrate) navigator.vibrate([200, 100, 200]);
     const el = $('k' + row); if (el) el.outerHTML = doneCard(x, note);
     msg('');
   } catch (err) { busy(false); msg('エラー：' + esc(err.message || err), 'err'); }
@@ -376,9 +404,12 @@ function spBadge(v) {
 function doneCard(x, note) {
   doneX[x.row] = x;
   const [b, t] = kashiState(x);
-  return '<div class="card big s-ok" id="k' + x.row + '">' +
-    '<div class="center" style="font-size:52px;line-height:1">✅</div>' +
+  const diff = /^差あり/.test(x.hantei), extra = /^予定なし/.test(x.hantei);
+  return '<div class="card big ' + (diff ? 's-ng' : extra ? 's-warn' : 's-ok') + '" id="k' + x.row + '">' +
+    '<div class="center" style="font-size:52px;line-height:1">' + (diff || extra ? '⚠️' : '✅') + '</div>' +
     '<div class="center name" style="font-size:22px;margin-top:6px">保存しました！</div>' +
+    (diff ? '<div class="warn center">入荷予定とちがいます（' + esc(x.hantei) + '）<br>予定 ' + x.plannedBara + ' 個 → 検品 ' + x.kenpin + ' 個</div>' : '') +
+    (extra ? '<div class="warn center">入荷予定にない商品です</div>' : '') +
     '<div class="center" style="margin-top:6px"><span class="badge ' + b + '">' + t + '</span></div>' +
     '<div class="center" style="margin-top:8px">' + spBadge(x.shiire) + '</div>' +
     '<div class="center small">' + esc(x.name) + '<br>' + esc(note || '') + '　検品数 ' + (x.kenpin === null ? '?' : x.kenpin) + (x.expiry ? '　📅 ' + esc(x.expiry) : '') + '</div>' +
