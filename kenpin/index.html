@@ -95,7 +95,6 @@
   <div class="hrow">
     <img src="icon-192.png" alt="">
     <div class="tt"><div class="shop">だがしのひみつきち</div><h1>らくらく検品</h1></div>
-    <input id="who" placeholder="✏️ 検品する人">
   </div>
 </header>
 <main>
@@ -130,8 +129,6 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let last = null; // 最後に撮った結果
 
-try { $('who').value = localStorage.getItem('kenpin_who') || ''; } catch (e) {}
-$('who').addEventListener('change', () => { try { localStorage.setItem('kenpin_who', $('who').value); } catch (e) {} });
 
 function busy(on, text) { $('busy').style.display = on ? 'flex' : 'none'; if (text) $('busy').textContent = text; }
 function msg(text, type) { $('msg').innerHTML = text ? '<div class="msg ' + (type || 'info') + '">' + text + '</div>' : ''; }
@@ -332,8 +329,7 @@ function kBall(row, jan, balls, size) {
   $('kc' + row).value = ''; $('kb' + row).value = n * size; kSave(row, jan, n + ' ボール（' + (n * size) + ' 個）');
 }
 async function kSave(row, jan, note) {
-  const data = { cases: $('kc' + row).value, bara: $('kb' + row).value, expiry: $('ke' + row).value, inspector: $('who').value };
-  if (!data.inspector) { if (!confirm('検品者の名前が空です。このまま保存しますか？')) { $('who').focus(); return; } }
+  const data = { cases: $('kc' + row).value, bara: $('kb' + row).value, expiry: $('ke' + row).value, inspector: '' };
   busy(true, '保存中…');
   try {
     const x = await call('kashiSave', row, jan, data);
@@ -439,7 +435,7 @@ function perBall(note) { const p = String(note || '').match(/^\s*(\d+)\s*[x×X�
 async function registerNew() {
   keepNew();
   const u = newItem;
-  const d = { kind: u.kind, jan: u.jan, name: u.name, maker: u.maker, supplier: u.supplier, img: u.img || '', cost: u.cost, inspector: $('who').value, jodai: u.jodai || '', best: u.best || '' };
+  const d = { kind: u.kind, jan: u.jan, name: u.name, maker: u.maker, supplier: u.supplier, img: u.img || '', cost: u.cost, inspector: '', jodai: u.jodai || '', best: u.best || '' };
   if (!String(u.name || '').trim()) { msg('商品名を入れてね', 'err'); return; }
   if (u.kind === 'kashi') {
     Object.assign(d, { kubun: u.kubun, caseNote: u.caseNote, expiry: u.expiry });
