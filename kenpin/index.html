@@ -113,7 +113,7 @@
     </div>
     <div id="msg"></div>
     <div id="result"></div>
-    <div class="hint">🎀 雑貨は撮るたびに1個ふえます（まとめて足すボタンもあります）<br>🍬 お菓子・ドリンクはケースかボールの数を押すだけ<br>🆕 まだ登録されていない商品は、その場で登録できます</div>
+    <div class="hint">🎀 雑貨は撮るたびに1個ふえます（まとめて足すボタンもあります）<br>🍬 お菓子・ドリンクはケースかボールの数を押すだけ<br>🆕 まだ登録されていない商品は、その場で登録できます（スマレジ登録待ちにも入ります）</div>
   </section>
 
   <section id="p-list" style="display:none">
@@ -428,7 +428,7 @@ function perBall(note) { const p = String(note || '').match(/^\s*(\d+)\s*[x×X�
 async function registerNew() {
   keepNew();
   const u = newItem;
-  const d = { kind: u.kind, jan: u.jan, name: u.name, maker: u.maker, supplier: u.supplier, img: u.img || '', cost: u.cost, inspector: $('who').value };
+  const d = { kind: u.kind, jan: u.jan, name: u.name, maker: u.maker, supplier: u.supplier, img: u.img || '', cost: u.cost, inspector: $('who').value, jodai: u.jodai || '', best: u.best || '' };
   if (!String(u.name || '').trim()) { msg('商品名を入れてね', 'err'); return; }
   if (u.kind === 'kashi') {
     Object.assign(d, { kubun: u.kubun, caseNote: u.caseNote, expiry: u.expiry });
@@ -448,7 +448,8 @@ async function registerNew() {
     busy(false);
     if (r.zakka.length) r.added = r.zakka[r.zakka.length - 1];
     last = r; render(r);
-    msg('登録しました 🎉 ' + esc(d.name), 'info');
+    const sm = r.smaregi || {};
+    msg('登録しました 🎉 ' + esc(d.name) + '<br><span style="font-weight:500">🧾 スマレジ登録待ちに入れました（' + (sm.price ? '税込 ' + sm.price + ' 円・' : '') + esc(sm.how || '') + '）</span>', 'info');
   } catch (err) { busy(false); msg('エラー：' + esc(err.message || err), 'err'); }
 }
 </script>
