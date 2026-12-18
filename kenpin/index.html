@@ -108,7 +108,7 @@
     </div>
     <div id="msg"></div>
     <div id="result"></div>
-    <div class="hint">🎀 雑貨は撮るたびに1個ふえます（まとめて足すボタンもあります）<br>🍬 お菓子・ドリンクはケースかボールの数を押すだけ<br>📅 バーコードと賞味期限を一緒に撮ると、賞味期限も入ります<br>🆕 まだ登録されていない商品は、その場で登録できます（スマレジに登録するかも聞きます）</div>
+    <div class="hint">🎀 雑貨は撮るたびに1個ふえます（まとめて足すボタンもあります）<br>🍬 お菓子・ドリンクは届いた数を選んで「これで保存」<br>📅 バーコードと賞味期限を一緒に撮ると、賞味期限も入ります<br>🆕 まだ登録されていない商品は、その場で登録できます（スマレジに登録するかも聞きます）</div>
   </section>
 
 </main>
@@ -295,26 +295,36 @@ function render(r) {
 function kashiCard(x, n) {
   const [b, t, s] = kashiState(x);
   const plan = x.orderCases === null ? '?' : x.orderCases;
+  if (!sel[x.row]) sel[x.row] = x.gotCases !== null ? { k: 'case', n: x.gotCases } : (x.orderCases !== null ? { k: 'case', n: x.orderCases } : null);
+  const cur = sel[x.row] || {};
+  const btn = (k, v, label) => '<button class="' + (cur.k === k && cur.n === v ? 'now' : '') + '" onclick="pick(' + x.row + ',\'' + k + '\',' + v + ')">' + v + '<small>' + label + '</small></button>';
   return '<div class="card big ' + s + '" id="k' + x.row + '">' +
     '<div class="name">' + esc(x.name) + '</div>' +
     '<div class="meta">' + esc(x.kubun) + '・' + esc(x.maker) + '　' + esc(x.supplier) + '　ケース ' + esc(x.caseNote) + '</div>' +
-    '<div class="count">' + plan + ' <small>ケース予定（バラ ' + (x.plannedBara === null ? '?' : x.plannedBara) + '）</small></div>' +
-    '<div class="center"><span class="badge ' + b + '">' + t + '</span>' + (x.kenpin !== null ? '<div class="small">検品数 ' + x.kenpin + '　' + esc(x.kenpinDate) + ' ' + esc(x.inspector) + '</div>' : '') + '</div>' +
-    '<div class="label">📦 届いたケース数をタップ → すぐ保存</div>' +
-    '<div class="qty">' + [1, 2, 3, 4, 5, 6].map(n =>
-      '<button class="' + (n === x.orderCases ? 'plan' : '') + (n === x.gotCases ? ' now' : '') + '" onclick="kOk(' + x.row + ',\'' + x.jan + '\',' + n + ')">' + n + '<small>ケース</small></button>').join('') + '</div>' +
-    (x.ballSize ? '<div class="label">🟡 ボールで届いたとき（1ボール ' + x.ballSize + ' 個）</div>' +
-      '<div class="qty ball">' + [1, 2, 3, 4, 5, 10].map(n =>
-        '<button onclick="kBall(' + x.row + ',\'' + x.jan + '\',' + n + ',' + x.ballSize + ')">' + n + '<small>ボール</small></button>').join('') + '</div>' +
-      '<label class="f">届いたボール数（ほかの数）<input id="kl' + x.row + '" inputmode="numeric"></label>' +
-      '<div class="btns"><button class="btn" onclick="kBall(' + x.row + ',\'' + x.jan + '\',$(\'kl' + x.row + '\').value,' + x.ballSize + ')">このボール数で保存</button></div>' : '') +
-    '<label class="f">届いたケース数<input id="kc' + x.row + '" inputmode="numeric" value="' + (x.gotCases === null ? '' : x.gotCases) + '"></label>' +
-    '<label class="f">届いたバラ数（違うときだけ）<input id="kb' + x.row + '" inputmode="numeric" value="' + (x.bara === null ? '' : x.bara) + '"></label>' +
-    '<label class="f">賞味期限（例 27418、271018、27/9）<input id="ke' + x.row + '" inputmode="numeric" value="' + esc(x.expiryRaw) + '"></label>' +
-    (x.expiry ? '<div class="small">確定：' + esc(x.expiry) + '</div>' : '') +
-    '<div class="btns"><button class="btn" onclick="kSave(' + x.row + ',\'' + x.jan + '\')">この数で保存</button></div>' +
+    '<div class="center" style="margin-top:8px"><span class="badge ' + b + '">' + t + '</span>' +
+    '<div class="small">予定 ' + plan + ' ケース（バラ ' + (x.plannedBara === null ? '?' : x.plannedBara) + '）' + (x.kenpin !== null ? '　検品数 ' + x.kenpin : '') + '</div></div>' +
+    '<div class="label">📦 届いた数を選んでね</div>' +
+    '<div class="qty">' + [1, 2, 3, 4, 5, 6].map(v => btn('case', v, 'ケース')).join('') + '</div>' +
+    (x.ballSize ? '<div class="qty ball">' + [1, 2, 3, 4, 5, 10].map(v => btn('ball', v, 'ボール')).join('') + '</div>' : '') +
+    '<label class="f">ほかの数（バラで）<input id="kb' + x.row + '" inputmode="numeric" placeholder="例 100" value="' + (cur.k === 'bara' ? cur.n : '') + '" oninput="pickBara(' + x.row + ',this.value)"></label>' +
+    '<label class="f">📅 賞味期限（例 27418、271018、27/9）<input id="ke' + x.row + '" inputmode="numeric" value="' + esc(x.expiryRaw) + '"></label>' +
+    (x.expiry ? '<div class="small">いま入っている賞味期限：' + esc(x.expiry) + '</div>' : '') +
+    '<div class="btns"><button class="btn ok" style="font-size:19px;padding:16px" onclick="kSave(' + x.row + ',\'' + x.jan + '\',' + (x.ballSize || 0) + ')">✅ これで保存</button></div>' +
     (n > 1 ? '<p class="small">同じJANの行が ' + n + ' 行あります。まだ検品していない行（' + x.row + '行目）を出しています。</p>' : '') +
     '</div>';
+}
+const sel = {};
+function pick(row, k, v) {
+  sel[row] = { k: k, n: v };
+  const el = $('k' + row);
+  el.querySelectorAll('.qty button').forEach(b => b.classList.remove('now'));
+  event.currentTarget.classList.add('now');
+  $('kb' + row).value = '';
+}
+function pickBara(row, v) {
+  if (String(v).trim() === '') return;
+  sel[row] = { k: 'bara', n: Number(v) };
+  $('k' + row).querySelectorAll('.qty button').forEach(b => b.classList.remove('now'));
 }
 
 async function zAdd(row, jan, d) {
@@ -329,14 +339,14 @@ async function zSet(row, jan) {
   try { const x = await call('zakkaSet', row, jan, v); busy(false); last.added = x; render(last); }
   catch (err) { busy(false); msg('エラー：' + esc(err.message || err), 'err'); }
 }
-function kOk(row, jan, cases) { $('kc' + row).value = cases; $('kb' + row).value = ''; kSave(row, jan); }
-function kBall(row, jan, balls, size) {
-  const n = Number(balls);
-  if (!n || n < 0) { msg('ボール数を入れてください', 'err'); return; }
-  $('kc' + row).value = ''; $('kb' + row).value = n * size; kSave(row, jan, n + ' ボール（' + (n * size) + ' 個）');
-}
-async function kSave(row, jan, note) {
-  const data = { cases: $('kc' + row).value, bara: $('kb' + row).value, expiry: $('ke' + row).value, inspector: '' };
+async function kSave(row, jan, ballSize) {
+  const c = sel[row];
+  if (!c || !c.n) { msg('届いた数を選んでね', 'err'); return; }
+  const data = { cases: '', bara: '', expiry: $('ke' + row).value, inspector: '' };
+  let note;
+  if (c.k === 'case') { data.cases = c.n; note = c.n + ' ケース'; }
+  else if (c.k === 'ball') { data.bara = c.n * ballSize; note = c.n + ' ボール（' + data.bara + ' 個）'; }
+  else { data.bara = c.n; note = c.n + ' 個'; }
   busy(true, '保存中…');
   try {
     const x = await call('kashiSave', row, jan, data);
@@ -344,8 +354,7 @@ async function kSave(row, jan, note) {
     const [b, t] = kashiState(x);
     beep(/OK/.test(t));
     const el = $('k' + row); if (el) el.outerHTML = kashiCard(x, 1);
-    msg((note ? note + ' で' : '') + (/OK/.test(t) ? '保存しました。OKです 🎉' : '保存しました（' + t + '）'), /OK/.test(t) ? 'info' : 'err');
-    refreshListIfOpen(row, x);
+    msg(note + ' で' + (/OK/.test(t) ? '保存しました。OKです 🎉' : '保存しました（' + t + '）'), /OK/.test(t) ? 'info' : 'err');
   } catch (err) { busy(false); msg('エラー：' + esc(err.message || err), 'err'); }
 }
 function refreshListIfOpen() {}
