@@ -104,7 +104,7 @@
   </div>
 
   <section id="p-scan">
-    <label class="cam" for="photo">バーコードを撮る<small>パシャッと1まい撮るだけ</small></label>
+    <label class="cam" for="photo">バーコードを撮る<small>賞味期限も一緒に写すと自動で入るよ</small></label>
     <input id="photo" type="file" accept="image/*" capture="environment" style="display:none">
     <div class="manual">
       <input id="code" inputmode="numeric" placeholder="JANを打つ・バーコードリーダー" autocomplete="off">
@@ -112,7 +112,7 @@
     </div>
     <div id="msg"></div>
     <div id="result"></div>
-    <div class="hint">🎀 雑貨は撮るたびに1個ふえます（まとめて足すボタンもあります）<br>🍬 お菓子・ドリンクはケースかボールの数を押すだけ<br>🆕 まだ登録されていない商品は、その場で登録できます（スマレジに登録するかも聞きます）</div>
+    <div class="hint">🎀 雑貨は撮るたびに1個ふえます（まとめて足すボタンもあります）<br>🍬 お菓子・ドリンクはケースかボールの数を押すだけ<br>📅 バーコードと賞味期限を一緒に撮ると、賞味期限も入ります<br>🆕 まだ登録されていない商品は、その場で登録できます（スマレジに登録するかも聞きます）</div>
   </section>
 
   <section id="p-list" style="display:none">
@@ -164,6 +164,7 @@ $('photo').addEventListener('change', async e => {
     const code = await decodeFile(f);
     if (!code) { busy(false); beep(false); msg('バーコードが読めませんでした。バーコードを大きめに、まっすぐ撮ってください。', 'err'); return; }
     await go(code);
+    readExpiry(f);
   } catch (err) { busy(false); msg('読み取りエラー：' + esc(err.message || err), 'err'); }
 });
 
@@ -219,6 +220,26 @@ async function decodeFile(file) {
     }
   }
   return null;
+}
+
+/* ---------- 同じ写真から賞味期限を読む ---------- */
+async function readExpiry(file) {
+  const tgt = document.querySelector('#result input[id^="ke"]') || $('n_expiry');
+  if (!tgt) return;
+  const box = document.createElement('div');
+  box.className = 'msg info'; box.id = 'expmsg'; box.textContent = '📅 賞味期限を読んでいます…';
+  $('result').insertAdjacentElement('afterbegin', box);
+  try {
+    const img = await loadImage(file);
+    const dataUrl = drawTo(img, 1600, false).toDataURL('image/jpeg', 0.85);
+    const r = await call('ocrExpiry', dataUrl);
+    if (r.found) {
+      if (!tgt.value) { tgt.value = r.raw; tgt.style.background = '#fffbe6'; }
+      box.innerHTML = '📅 賞味期限 <b>' + esc(r.label) + '</b> を入れました（ちがったら直してね）';
+    } else {
+      box.className = 'msg err'; box.textContent = '📅 賞味期限は読めませんでした（必要なら手で入れてね）';
+    }
+  } catch (err) { box.className = 'msg err'; box.textContent = '📅 賞味期限を読めませんでした'; }
 }
 
 /* ---------- 打った／読んだコードで探す ---------- */
@@ -392,9 +413,10 @@ function newCard(u, genres) {
 }
 function setKind(k) { newItem.kind = k; keepNew(); $('newcard').innerHTML = newBody(); }
 function keepNew() {
-  ['name', 'maker', 'supplier', 'caseNote', 'cost', 'price', 'expiry', 'kubun', 'genre', 'genreNew', 'cases', 'balls', 'bara', 'qty', 'planned'].forEach(k => {
+  ['name', 'maker', 'supplier', 'caseNote', 'cost', 'price', 'expiry', 'kubun', 'genre', 'genreNew', 'cases', 'balls', 'bara', 'qty', 'planned', 'smPrice'].forEach(k => {
     const el = $('n_' + k); if (el) newItem[k] = el.value;
   });
+  const cb = $('n_toSmaregi'); if (cb) newItem.toSmaregi = cb.checked;
 }
 function nf(id, label, val, mode) {
   return '<label class="f">' + label + '<input id="n_' + id + '"' + (mode ? ' inputmode="' + mode + '"' : '') + ' value="' + esc(val == null ? '' : val) + '"></label>';
@@ -423,7 +445,9 @@ function newBody() {
       '<div class="two">' + nf('price', '販売価格（税抜）', u.price, 'numeric') + nf('cost', '仕入れ価格（税抜）', u.cost, 'decimal') + '</div>' +
       '<div class="two">' + nf('qty', '届いた数', u.qty || 1, 'numeric') + nf('planned', '仕入れ個数（空なら届いた数）', u.planned, 'numeric') + '</div>';
   }
-  h += '<div class="btns"><button class="btn ok" onclick="registerNew()">💖 登録して検品する</button></div>';
+  h += '<label class="f" style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="n_toSmaregi" style="width:24px;height:24px;margin:0"' + (u.toSmaregi === false ? '' : ' checked') + '> スマレジにも登録する</label>' +
+    nf('smPrice', 'スマレジの値段（税込・空ならいつものルール）', u.smPrice, 'numeric') +
+    '<div class="btns"><button class="btn ok" onclick="registerNew()">💖 登録して検品する</button></div>';
   return h;
 }
 function perCase(note) {
@@ -455,14 +479,14 @@ async function registerNew() {
     busy(false);
     if (r.zakka.length) r.added = r.zakka[r.zakka.length - 1];
     last = r; render(r);
-    msg('検品表に登録しました 🎉 ' + esc(d.name), 'info');
-    lastReg = d;
-    const sm = r.smaregi || {};
-    $('result').insertAdjacentHTML('afterbegin',
-      '<div class="card big new" id="smq"><div class="name">🧾 スマレジに登録しますか？</div>' +
-      '<div class="small">' + esc(d.name) + '　' + esc(sm.how || '') + '</div>' +
-      '<label class="f">スマレジの値段（税込）<input id="sm_price" inputmode="numeric" value="' + (sm.price == null ? '' : sm.price) + '"></label>' +
-      '<div class="btns"><button class="btn ok" onclick="smYes()">はい</button><button class="btn sub" onclick="smNo()">いいえ</button></div></div>');
+    let note = '';
+    if (u.toSmaregi) {
+      try {
+        const sm = await call('smaregiQueue', Object.assign({}, d, { priceOverride: u.smPrice }));
+        note = '<br><span style="font-weight:500">🧾 スマレジ登録待ちにも入れました（税込 ' + (sm.price == null ? '?' : sm.price) + ' 円）</span>';
+      } catch (e) { note = '<br>スマレジ登録待ちに入れられませんでした'; }
+    }
+    msg('登録しました 🎉 ' + esc(d.name) + note, 'info');
   } catch (err) { busy(false); msg('エラー：' + esc(err.message || err), 'err'); }
 }
 </script>
