@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>らくらく検品</title>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="favicon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="らくらく検品">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ff6fa5">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+<style>
+  :root { --pink:#ff6fa5; --pink2:#ffd3e4; --peach:#ffb37b; --mint:#3cc7a0; --mint2:#d4f6ea; --yellow:#ffd84d; --sky:#7cc8ff;
+          --ng:#ff5a5f; --warn:#ffa630; --ink:#5a3a46; --bg:#fff6f9; --line:#ffd6e6; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { margin:0; font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif; color:var(--ink); font-size:16px;
+         background:var(--bg) radial-gradient(circle, #ffe1ec 2px, transparent 2.5px) 0 0/22px 22px; }
+  header { background:linear-gradient(120deg,var(--pink),var(--peach)); color:#fff; padding:calc(12px + env(safe-area-inset-top)) 14px 16px; position:sticky; top:0; z-index:5;
+           border-radius:0 0 22px 22px; box-shadow:0 4px 0 #f0558c; }
+  .hrow { display:flex; align-items:center; gap:10px; }
+  header img { width:42px; height:42px; border-radius:50%; background:#fff; border:3px solid #fff; object-fit:cover; }
+  header .shop { font-size:11px; opacity:.95; letter-spacing:.1em; }
+  header h1 { font-size:21px; margin:0; font-weight:800; line-height:1.1; text-shadow:0 2px 0 rgba(0,0,0,.08); }
+  header .tt { flex:1; }
+  header input { width:112px; border:0; border-radius:20px; padding:7px 12px; font-size:14px; font-family:inherit; color:var(--ink); }
+  main { padding:14px; max-width:620px; margin:0 auto; }
+  .tabs { display:flex; gap:6px; margin:4px 0 14px; background:#fff; padding:5px; border-radius:30px; border:2px solid var(--line); }
+  .tabs button { flex:1; padding:10px; border:0; background:transparent; color:var(--pink); border-radius:24px; font-size:15px; font-weight:800; font-family:inherit; }
+  .tabs button.on { background:var(--pink); color:#fff; box-shadow:0 3px 0 #e0558a; }
+  .cam { display:block; width:100%; padding:26px 10px 22px; font-size:22px; font-weight:800; color:#fff; text-align:center; border-radius:28px;
+         background:linear-gradient(135deg,#ff7fb0,#ff9a6b); box-shadow:0 6px 0 #e85b8d, 0 10px 18px rgba(255,111,165,.25); position:relative; overflow:hidden; }
+  .cam:before { content:"🍬"; position:absolute; left:16px; top:10px; font-size:26px; transform:rotate(-20deg); }
+  .cam:after { content:"🍭"; position:absolute; right:16px; bottom:8px; font-size:26px; transform:rotate(15deg); }
+  .cam small { display:block; font-size:13px; font-weight:500; opacity:.95; margin-top:4px; }
+  .cam:active { transform:translateY(4px); box-shadow:0 2px 0 #e85b8d; }
+  .manual { display:flex; gap:8px; margin:14px 0; }
+  .manual input, label.f input, label.f select { flex:1; padding:12px 14px; font-size:17px; border:2px solid var(--line); border-radius:16px; font-family:inherit; color:var(--ink); background:#fff; }
+  .manual input:focus, label.f input:focus, label.f select:focus { outline:none; border-color:var(--pink); }
+  .btn, .manual button { padding:12px 16px; font-size:16px; border:0; border-radius:18px; background:var(--pink); color:#fff; font-weight:800; font-family:inherit; box-shadow:0 4px 0 #e0558a; }
+  .btn:active, .manual button:active { transform:translateY(3px); box-shadow:0 1px 0 #e0558a; }
+  .btn.ok { background:var(--mint); box-shadow:0 4px 0 #2aa582; }
+  .btn.sub { background:#fff; color:var(--pink); border:2px solid var(--pink2); box-shadow:0 3px 0 var(--pink2); }
+  .msg { padding:11px 14px; border-radius:18px; margin:10px 0; font-weight:800; }
+  .msg.info { background:var(--mint2); color:#1d8a6b; }
+  .msg.err { background:#ffe4e5; color:var(--ng); }
+  .card { background:#fff; border:2px solid var(--line); border-radius:24px; padding:16px; margin:14px 0; box-shadow:0 5px 0 #ffe3ee; }
+  .card.big { border-width:3px; }
+  .card.s-ok { border-color:var(--mint); box-shadow:0 5px 0 #bdeedd; } .card.s-warn { border-color:var(--warn); box-shadow:0 5px 0 #ffe2bd; } .card.s-ng { border-color:var(--ng); box-shadow:0 5px 0 #ffd0d2; }
+  .card.new { border-color:var(--sky); box-shadow:0 5px 0 #cfe9ff; background:linear-gradient(#fff,#f6fbff); }
+  .row { display:flex; gap:12px; align-items:flex-start; }
+  .row img { width:76px; height:76px; object-fit:cover; border-radius:18px; background:#fff0f5; flex:none; border:2px solid var(--line); }
+  .name { font-weight:800; font-size:17px; line-height:1.4; }
+  .meta { color:#a07a88; font-size:13px; margin-top:3px; }
+  .count { font-size:44px; font-weight:800; text-align:center; margin:10px 0 4px; color:var(--pink); }
+  .count small { font-size:17px; color:#a07a88; }
+  .badge { display:inline-block; padding:5px 16px; border-radius:20px; color:#fff; font-weight:800; font-size:15px; }
+  .b-ok { background:var(--mint); } .b-warn { background:var(--warn); } .b-ng { background:var(--ng); } .b-gray { background:#c9b3bc; } .b-new { background:var(--sky); }
+  .center { text-align:center; }
+  .btns { display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; }
+  .btns .btn { flex:1; }
+  .label { font-size:13px; color:#a07a88; text-align:center; margin-top:14px; font-weight:800; }
+  label.f { display:block; margin-top:10px; font-size:13px; color:#a07a88; font-weight:800; }
+  label.f input, label.f select { display:block; width:100%; margin-top:4px; }
+  .two { display:flex; gap:8px; } .two label.f { flex:1; }
+  .qty { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:8px; }
+  .qty button { padding:13px 4px; font-size:22px; font-weight:800; border:2px solid var(--line); background:#fff; border-radius:18px; color:var(--ink); font-family:inherit; box-shadow:0 3px 0 var(--line); }
+  .qty button small { font-size:12px; margin-left:2px; }
+  .qty button:active { transform:translateY(2px); box-shadow:none; }
+  .qty.ball button { background:#fffbe6; border-color:#ffe9a0; box-shadow:0 3px 0 #ffe9a0; }
+  .qty button.plan { border-color:var(--mint); color:#1d8a6b; }
+  .qty button.now { background:var(--mint); border-color:var(--mint); color:#fff; }
+  .kind { display:flex; gap:8px; margin-top:12px; }
+  .kind button { flex:1; padding:12px 6px; border-radius:18px; border:2px solid var(--line); background:#fff; font-weight:800; font-size:15px; font-family:inherit; color:var(--ink); }
+  .kind button.on { background:var(--sky); border-color:var(--sky); color:#fff; }
+  .list .card { padding:12px 14px; margin:10px 0; }
+  .list .row img { width:50px; height:50px; border-radius:14px; }
+  .list h3 { margin:20px 0 6px; font-size:16px; }
+  .small { font-size:13px; color:#a07a88; }
+  #busy { position:fixed; inset:0; background:rgba(255,246,249,.85); display:none; flex-direction:column; align-items:center; justify-content:center; font-size:18px; font-weight:800; z-index:20; color:var(--pink); }
+  #busy:before { content:"🍭"; font-size:48px; animation:spin 1s linear infinite; margin-bottom:8px; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  @keyframes pop { 0% { transform:scale(.6); } 70% { transform:scale(1.15); } 100% { transform:scale(1); } }
+  .badge.b-ok { animation:pop .4s ease; }
+  canvas { display:none; }
+  .hint { background:#fff; border-radius:20px; padding:10px 14px; font-size:13px; color:#a07a88; border:2px dashed var(--line); margin-top:16px; line-height:1.6; }
+</style>
+</head>
+<body>
+<header>
+  <div class="hrow">
+    <img src="icon-192.png" alt="">
+    <div class="tt"><div class="shop">だがしのひみつきち</div><h1>らくらく検品</h1></div>
+    <input id="who" placeholder="✏️ 検品する人">
+  </div>
+</header>
+<main>
+  <div class="tabs">
+    <button id="t-scan" class="on" onclick="showTab('scan')">📷 撮って検品</button>
+    <button id="t-list" onclick="showTab('list')">📝 まだの物</button>
+  </div>
+
+  <section id="p-scan">
+    <label class="cam" for="photo">バーコードを撮る<small>パシャッと1まい撮るだけ</small></label>
+    <input id="photo" type="file" accept="image/*" capture="environment" style="display:none">
+    <div class="manual">
+      <input id="code" inputmode="numeric" placeholder="JANを打つ・バーコードリーダー" autocomplete="off">
+      <button onclick="go(document.getElementById('code').value)">さがす</button>
+    </div>
+    <div id="msg"></div>
+    <div id="result"></div>
+    <div class="hint">🎀 雑貨は撮るたびに1個ふえます（まとめて足すボタンもあります）<br>🍬 お菓子・ドリンクはケースかボールの数を押すだけ<br>🆕 まだ登録されていない商品は、その場で登録できます</div>
+  </section>
+
+  <section id="p-list" style="display:none">
+    <button class="btn sub" style="width:100%" onclick="loadList()">🔄 一覧を更新</button>
+    <div id="list" class="list"></div>
+  </section>
+</main>
+<div id="busy">読み取り中…</div>
+<canvas id="cv"></canvas>
+
+<script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.23.0/umd/index.min.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let last = null; // 最後に撮った結果
+
+try { $('who').value = localStorage.getItem('kenpin_who') || ''; } catch (e) {}
+$('who').addEventListener('change', () => { try { localStorage.setItem('kenpin_who', $('who').value); } catch (e) {} });
+
+function busy(on, text) { $('busy').style.display = on ? 'flex' : 'none'; if (text) $('busy').textContent = text; }
+function msg(text, type) { $('msg').innerHTML = text ? '<div class="msg ' + (type || 'info') + '">' + text + '</div>' : ''; }
+const API = 'https://script.google.com/macros/s/AKfycbyZRg_TEObUfz2y5prkaqgq-4N9EW6eJLozXhEEznRJ9TSKM6wqY43_OeWJ0dVPaQFpeg/exec';
+function call(fn, ...args) {
+  return fetch(API, { method: 'POST', body: JSON.stringify({ fn: fn, args: args }), credentials: 'omit', redirect: 'follow' })
+    .then(r => r.json()).then(j => { if (!j.ok) throw new Error(j.error); return j.v; });
+}
+function beep(good) {
+  try {
+    const a = new (window.AudioContext || window.webkitAudioContext)(), o = a.createOscillator(), g = a.createGain();
+    o.frequency.value = good ? 1200 : 300; o.connect(g); g.connect(a.destination); g.gain.value = 0.15;
+    o.start(); o.stop(a.currentTime + (good ? 0.12 : 0.35));
+  } catch (e) {}
+  if (navigator.vibrate) navigator.vibrate(good ? 60 : [80, 60, 80]);
+}
+
+function showTab(t) {
+  $('p-scan').style.display = t === 'scan' ? '' : 'none';
+  $('p-list').style.display = t === 'list' ? '' : 'none';
+  $('t-scan').classList.toggle('on', t === 'scan');
+  $('t-list').classList.toggle('on', t === 'list');
+  if (t === 'list') loadList();
+}
+
+/* ---------- 写真からバーコードを読む ---------- */
+$('photo').addEventListener('change', async e => {
+  const f = e.target.files[0];
+  e.target.value = '';
+  if (!f) return;
+  busy(true, '読み取り中…');
+  try {
+    const code = await decodeFile(f);
+    if (!code) { busy(false); beep(false); msg('バーコードが読めませんでした。バーコードを大きめに、まっすぐ撮ってください。', 'err'); return; }
+    await go(code);
+  } catch (err) { busy(false); msg('読み取りエラー：' + esc(err.message || err), 'err'); }
+});
+
+function loadImage(file) {
+  return new Promise((ok, ng) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => ok(img); img.onerror = () => ng(new Error('写真を開けませんでした'));
+    img.src = url;
+  });
+}
+
+function drawTo(img, maxSide, rotate) {
+  const cv = $('cv');
+  let w = img.naturalWidth, h = img.naturalHeight;
+  const s = Math.min(1, maxSide / Math.max(w, h));
+  w = Math.round(w * s); h = Math.round(h * s);
+  cv.width = rotate ? h : w; cv.height = rotate ? w : h;
+  const ctx = cv.getContext('2d', { willReadFrequently: true });
+  ctx.save();
+  if (rotate) { ctx.translate(h, 0); ctx.rotate(Math.PI / 2); }
+  ctx.drawImage(img, 0, 0, w, h);
+  ctx.restore();
+  return cv;
+}
+
+async function decodeFile(file) {
+  const img = await loadImage(file);
+  // 1) 端末の読み取り機能（Androidなど）
+  if ('BarcodeDetector' in window) {
+    try {
+      const bd = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'itf', 'code_128'] });
+      const r = await bd.detect(drawTo(img, 2000, false));
+      if (r.length) return r[0].rawValue;
+    } catch (e) {}
+  }
+  // 2) ZXing（iPhoneなど）
+  const Z = window.ZXing;
+  if (!Z) throw new Error('読み取りの部品が読み込めていません。電波を確かめて開き直してください');
+  const hints = new Map();
+  hints.set(Z.DecodeHintType.POSSIBLE_FORMATS, [Z.BarcodeFormat.EAN_13, Z.BarcodeFormat.EAN_8, Z.BarcodeFormat.UPC_A, Z.BarcodeFormat.UPC_E, Z.BarcodeFormat.ITF, Z.BarcodeFormat.CODE_128]);
+  hints.set(Z.DecodeHintType.TRY_HARDER, true);
+  const reader = new Z.MultiFormatReader();
+  reader.setHints(hints);
+  const tries = [[1280, false], [1800, false], [900, false], [1280, true], [2400, false], [1800, true]];
+  for (const [size, rot] of tries) {
+    const cv = drawTo(img, size, rot);
+    for (const Bin of [Z.HybridBinarizer, Z.GlobalHistogramBinarizer]) {
+      try {
+        const src = new Z.HTMLCanvasElementLuminanceSource(cv);
+        const r = reader.decode(new Z.BinaryBitmap(new Bin(src)), hints);
+        if (r && r.getText()) return r.getText();
+      } catch (e) { reader.reset(); }
+    }
+  }
+  return null;
+}
+
+/* ---------- 打った／読んだコードで探す ---------- */
+$('code').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); go($('code').value); } });
+
+async function go(code) {
+  code = String(code || '').replace(/\D/g, '');
+  $('code').value = '';
+  if (!code) return;
+  busy(true, 'シートを探しています…');
+  try {
+    const r = await call('scan', code, true);
+    busy(false);
+    last = r;
+    render(r);
+  } catch (err) { busy(false); beep(false); msg('エラー：' + esc(err.message || err), 'err'); }
+  $('code').focus();
+}
+
+function zakkaState(x) {
+  if (x.got === null) return ['b-gray', 'まだ', ''];
+  if (x.planned === null) return ['b-warn', '仕入れ数なし', 's-warn'];
+  if (x.got === x.planned) return ['b-ok', 'OK ✨', 's-ok'];
+  if (x.got < x.planned) return ['b-warn', 'あと ' + (x.planned - x.got) + ' 個', 's-warn'];
+  return ['b-ng', (x.got - x.planned) + ' 個 多い', 's-ng'];
+}
+function kashiState(x) {
+  if (x.kenpin === null) return ['b-gray', 'まだ', ''];
+  if (/^OK/.test(x.hantei)) return ['b-ok', 'OK ✨', 's-ok'];
+  if (/^予定なし/.test(x.hantei)) return ['b-ok', '検品ずみ（予定外）', 's-ok'];
+  if (x.hantei) return ['b-ng', esc(x.hantei), 's-ng'];
+  return ['b-warn', '確認中', 's-warn'];
+}
+
+function render(r) {
+  const out = [];
+  if (r.error) { beep(false); msg(esc(r.error), 'err'); $('result').innerHTML = ''; return; }
+  if (r.unregistered) { beep(true); msg(''); $('result').innerHTML = newCard(r.unregistered, r.genres || []); return; }
+  if (!r.zakka.length && !r.kashi.length) {
+    beep(false); msg('JAN ' + esc(r.code) + ' が見つかりませんでした', 'err'); $('result').innerHTML = ''; return;
+  }
+  msg('');
+  if (r.added) {
+    const x = r.added, [b, t, s] = zakkaState(x);
+    beep(/OK|あと/.test(t));
+    out.push('<div class="card big ' + s + '">' +
+      '<div class="row">' + (x.img ? '<img src="' + esc(x.img) + '">' : '') +
+      '<div><div class="name">' + esc(x.name) + '</div><div class="meta">雑貨・' + esc(x.genre) + '　' + esc(x.supplier) + '　購入日 ' + esc(x.buyDate) + '</div></div></div>' +
+      '<div class="count">' + (x.got || 0) + ' <small>/ 仕入れ ' + (x.planned === null ? '?' : x.planned) + ' 個</small></div>' +
+      '<div class="center"><span class="badge ' + b + '">' + t + '</span></div>' +
+      '<div class="label">➕ まとめて足す</div>' +
+      '<div class="qty">' + [1, 2, 3, 5, 10, 20].map(n =>
+        '<button onclick="zAdd(' + x.row + ',\'' + x.jan + '\',' + n + ')">+' + n + '<small>個</small></button>').join('') + '</div>' +
+      '<div class="btns"><button class="btn sub" onclick="zAdd(' + x.row + ',\'' + x.jan + '\',-1)">1つ戻す（−1）</button>' +
+      '<button class="btn sub" onclick="zSet(' + x.row + ',\'' + x.jan + '\')">数を打つ</button></div>' +
+      (r.zakka.length > 1 ? '<p class="small">同じJANの行が ' + r.zakka.length + ' 行あります。いちばん新しい行（' + x.row + '行目）に数えました。</p>' : '') +
+      '</div>');
+  }
+  r.kashi.forEach(x => {
+    if (x.row !== r.kashiTarget) return;
+    out.push(kashiCard(x, r.kashi.length));
+  });
+  $('result').innerHTML = out.join('');
+  if (!r.added) beep(true);
+}
+
+function kashiCard(x, n) {
+  const [b, t, s] = kashiState(x);
+  const plan = x.orderCases === null ? '?' : x.orderCases;
+  return '<div class="card big ' + s + '" id="k' + x.row + '">' +
+    '<div class="name">' + esc(x.name) + '</div>' +
+    '<div class="meta">' + esc(x.kubun) + '・' + esc(x.maker) + '　' + esc(x.supplier) + '　ケース ' + esc(x.caseNote) + '</div>' +
+    '<div class="count">' + plan + ' <small>ケース予定（バラ ' + (x.plannedBara === null ? '?' : x.plannedBara) + '）</small></div>' +
+    '<div class="center"><span class="badge ' + b + '">' + t + '</span>' + (x.kenpin !== null ? '<div class="small">検品数 ' + x.kenpin + '　' + esc(x.kenpinDate) + ' ' + esc(x.inspector) + '</div>' : '') + '</div>' +
+    '<div class="label">📦 届いたケース数をタップ → すぐ保存</div>' +
+    '<div class="qty">' + [1, 2, 3, 4, 5, 6].map(n =>
+      '<button class="' + (n === x.orderCases ? 'plan' : '') + (n === x.gotCases ? ' now' : '') + '" onclick="kOk(' + x.row + ',\'' + x.jan + '\',' + n + ')">' + n + '<small>ケース</small></button>').join('') + '</div>' +
+    (x.ballSize ? '<div class="label">🟡 ボールで届いたとき（1ボール ' + x.ballSize + ' 個）</div>' +
+      '<div class="qty ball">' + [1, 2, 3, 4, 5, 10].map(n =>
+        '<button onclick="kBall(' + x.row + ',\'' + x.jan + '\',' + n + ',' + x.ballSize + ')">' + n + '<small>ボール</small></button>').join('') + '</div>' +
+      '<label class="f">届いたボール数（ほかの数）<input id="kl' + x.row + '" inputmode="numeric"></label>' +
+      '<div class="btns"><button class="btn" onclick="kBall(' + x.row + ',\'' + x.jan + '\',$(\'kl' + x.row + '\').value,' + x.ballSize + ')">このボール数で保存</button></div>' : '') +
+    '<label class="f">届いたケース数<input id="kc' + x.row + '" inputmode="numeric" value="' + (x.gotCases === null ? '' : x.gotCases) + '"></label>' +
+    '<label class="f">届いたバラ数（違うときだけ）<input id="kb' + x.row + '" inputmode="numeric" value="' + (x.bara === null ? '' : x.bara) + '"></label>' +
+    '<label class="f">賞味期限（例 27418、271018、27/9）<input id="ke' + x.row + '" inputmode="numeric" value="' + esc(x.expiryRaw) + '"></label>' +
+    (x.expiry ? '<div class="small">確定：' + esc(x.expiry) + '</div>' : '') +
+    '<div class="btns"><button class="btn" onclick="kSave(' + x.row + ',\'' + x.jan + '\')">この数で保存</button></div>' +
+    (n > 1 ? '<p class="small">同じJANの行が ' + n + ' 行あります。まだ検品していない行（' + x.row + '行目）を出しています。</p>' : '') +
+    '</div>';
+}
+
+async function zAdd(row, jan, d) {
+  busy(true, '保存中…');
+  try { const x = await call('zakkaAdd', row, jan, d); busy(false); last.added = x; render(last); }
+  catch (err) { busy(false); msg('エラー：' + esc(err.message || err), 'err'); }
+}
+async function zSet(row, jan) {
+  const v = prompt('入荷数を打ってください（空にすると消えます）', last && last.added ? (last.added.got || '') : '');
+  if (v === null) return;
+  busy(true, '保存中…');
+  try { const x = await call('zakkaSet', row, jan, v); busy(false); last.added = x; render(last); }
+  catch (err) { busy(false); msg('エラー：' + esc(err.message || err), 'err'); }
+}
+function kOk(row, jan, cases) { $('kc' + row).value = cases; $('kb' + row).value = ''; kSave(row, jan); }
+function kBall(row, jan, balls, size) {
+  const n = Number(balls);
+  if (!n || n < 0) { msg('ボール数を入れてください', 'err'); return; }
+  $('kc' + row).value = ''; $('kb' + row).value = n * size; kSave(row, jan, n + ' ボール（' + (n * size) + ' 個）');
+}
+async function kSave(row, jan, note) {
+  const data = { cases: $('kc' + row).value, bara: $('kb' + row).value, expiry: $('ke' + row).value, inspector: $('who').value };
+  if (!data.inspector) { if (!confirm('検品者の名前が空です。このまま保存しますか？')) { $('who').focus(); return; } }
+  busy(true, '保存中…');
+  try {
+    const x = await call('kashiSave', row, jan, data);
+    busy(false);
+    const [b, t] = kashiState(x);
+    beep(/OK/.test(t));
+    const el = $('k' + row); if (el) el.outerHTML = kashiCard(x, 1);
+    msg((note ? note + ' で' : '') + (/OK/.test(t) ? '保存しました。OKです 🎉' : '保存しました（' + t + '）'), /OK/.test(t) ? 'info' : 'err');
+    refreshListIfOpen(row, x);
+  } catch (err) { busy(false); msg('エラー：' + esc(err.message || err), 'err'); }
+}
+function refreshListIfOpen() { if ($('p-list').style.display !== 'none') loadList(); }
+
+/* ---------- まだの物 ---------- */
+async function loadList() {
+  $('list').innerHTML = '<p class="small">読み込み中…</p>';
+  try {
+    const r = await call('pending');
+    const h = [];
+    h.push('<h3>お菓子・ドリンク（' + r.kashi.length + '）</h3>');
+    if (!r.kashi.length) h.push('<p class="small">ぜんぶ検品ずみです</p>');
+    r.kashi.forEach(x => {
+      const [b, t] = kashiState(x);
+      h.push('<div class="card" onclick="openKashi(\'' + x.jan + '\')"><div class="name">' + esc(x.name) + '</div>' +
+        '<div class="meta">' + esc(x.maker) + '　予定 ' + (x.orderCases === null ? '?' : x.orderCases) + ' ケース　<span class="badge ' + b + '">' + t + '</span></div></div>');
+    });
+    h.push('<h3>雑貨（' + r.zakka.length + '）</h3>');
+    if (!r.zakka.length) h.push('<p class="small">ぜんぶ検品ずみです</p>');
+    r.zakka.forEach(x => {
+      const [b, t] = zakkaState(x);
+      h.push('<div class="card"><div class="row">' + (x.img ? '<img src="' + esc(x.img) + '" loading="lazy">' : '') +
+        '<div><div class="name">' + esc(x.name) + '</div><div class="meta">' + esc(x.genre) + '　' + (x.got === null ? 0 : x.got) + ' / ' + (x.planned === null ? '?' : x.planned) + ' 個　<span class="badge ' + b + '">' + t + '</span></div></div></div></div>');
+    });
+    $('list').innerHTML = h.join('');
+  } catch (err) { $('list').innerHTML = '<div class="msg err">エラー：' + esc(err.message || err) + '</div>'; }
+}
+async function openKashi(jan) {
+  showTab('scan');
+  busy(true, 'シートを探しています…');
+  try { const r = await call('scan', jan, false); busy(false); last = r; render(r); }
+  catch (err) { busy(false); msg('エラー：' + esc(err.message || err), 'err'); }
+}
+
+/* ---------- まだ登録されていない商品 ---------- */
+let newItem = null;
+function newCard(u, genres) {
+  newItem = Object.assign({ kind: u.found ? (u.kind || 'kashi') : 'zakka' }, u, { genres: genres });
+  return '<div class="card big new" id="newcard">' + newBody() + '</div>';
+}
+function setKind(k) { newItem.kind = k; keepNew(); $('newcard').innerHTML = newBody(); }
+function keepNew() {
+  ['name', 'maker', 'supplier', 'caseNote', 'cost', 'price', 'expiry', 'kubun', 'genre', 'genreNew', 'cases', 'balls', 'bara', 'qty', 'planned'].forEach(k => {
+    const el = $('n_' + k); if (el) newItem[k] = el.value;
+  });
+}
+function nf(id, label, val, mode) {
+  return '<label class="f">' + label + '<input id="n_' + id + '"' + (mode ? ' inputmode="' + mode + '"' : '') + ' value="' + esc(val == null ? '' : val) + '"></label>';
+}
+function newBody() {
+  const u = newItem, k = u.kind;
+  let h = '<div class="center"><span class="badge b-new">🆕 まだ登録されていない商品</span></div>' +
+    '<div class="row" style="margin-top:12px">' + (u.img ? '<img src="' + esc(u.img) + '">' : '') +
+    '<div><div class="meta">JAN ' + esc(u.jan) + '</div>' +
+    '<div class="small">' + (u.found ? '✅ ' + esc(u.source) + ' で見つけました。ちがうところは直してね' : '🔍 どこにもなかったので、商品名を打ってね') + '</div></div></div>' +
+    '<div class="kind"><button class="' + (k === 'kashi' ? 'on' : '') + '" onclick="setKind(\'kashi\')">🍬 お菓子・ドリンク</button>' +
+    '<button class="' + (k === 'zakka' ? 'on' : '') + '" onclick="setKind(\'zakka\')">🎀 雑貨</button></div>' +
+    nf('name', '商品名', u.name);
+  if (k === 'kashi') {
+    h += '<label class="f">区分<select id="n_kubun">' + ['駄菓子', 'ドリンク', '瓶'].map(v => '<option' + ((u.kubun || '駄菓子') === v ? ' selected' : '') + '>' + v + '</option>').join('') + '</select></label>' +
+      '<div class="two">' + nf('maker', 'メーカー', u.maker) + nf('supplier', '仕入先', u.supplier) + '</div>' +
+      '<div class="two">' + nf('caseNote', 'ケース入数（例 12×10）', u.caseNote) + nf('cost', '原価（税抜）', u.cost, 'decimal') + '</div>' +
+      '<div class="label">届いた数（どれか1つ）</div>' +
+      '<div class="two">' + nf('cases', 'ケース', u.cases, 'numeric') + nf('balls', 'ボール', u.balls, 'numeric') + nf('bara', 'バラ', u.bara, 'numeric') + '</div>' +
+      nf('expiry', '賞味期限（例 27418、271018、27/9）', u.expiry, 'numeric');
+  } else {
+    const g = u.genres || [];
+    h += '<label class="f">ジャンル<select id="n_genre">' + g.map(v => '<option' + (u.genre === v ? ' selected' : '') + '>' + esc(v) + '</option>').join('') + '<option value="">（新しいジャンル）</option></select></label>' +
+      nf('genreNew', '新しいジャンル（上で「新しいジャンル」を選んだとき）', u.genreNew) +
+      nf('supplier', '仕入れ先', u.supplier || u.maker) +
+      '<div class="two">' + nf('price', '販売価格（税抜）', u.price, 'numeric') + nf('cost', '仕入れ価格（税抜）', u.cost, 'decimal') + '</div>' +
+      '<div class="two">' + nf('qty', '届いた数', u.qty || 1, 'numeric') + nf('planned', '仕入れ個数（空なら届いた数）', u.planned, 'numeric') + '</div>';
+  }
+  h += '<div class="btns"><button class="btn ok" onclick="registerNew()">💖 登録して検品する</button></div>';
+  return h;
+}
+function perCase(note) {
+  const p = String(note || '').match(/\d+/g);
+  if (!p) return null;
+  return p.slice(0, 2).reduce((a, b) => a * Number(b), 1);
+}
+function perBall(note) { const p = String(note || '').match(/^\s*(\d+)\s*[x×Xｘ]/); return p ? Number(p[1]) : null; }
+async function registerNew() {
+  keepNew();
+  const u = newItem;
+  const d = { kind: u.kind, jan: u.jan, name: u.name, maker: u.maker, supplier: u.supplier, img: u.img || '', cost: u.cost, inspector: $('who').value };
+  if (!String(u.name || '').trim()) { msg('商品名を入れてね', 'err'); return; }
+  if (u.kind === 'kashi') {
+    Object.assign(d, { kubun: u.kubun, caseNote: u.caseNote, expiry: u.expiry });
+    let bara = Number(u.bara) || 0;
+    if (!bara && Number(u.balls)) { const b = perBall(u.caseNote); if (!b) { msg('ボールで数えるときは「ケース入数」を 12×10 のように入れてね', 'err'); return; } bara = Number(u.balls) * b; }
+    if (!bara && Number(u.cases)) { const c = perCase(u.caseNote); if (!c) { msg('ケースで数えるときは「ケース入数」を入れてね', 'err'); return; } bara = Number(u.cases) * c; }
+    if (!bara) { msg('届いた数（ケース・ボール・バラのどれか）を入れてね', 'err'); return; }
+    d.bara = bara;
+  } else {
+    d.genre = u.genre || u.genreNew;
+    if (!d.genre) { msg('ジャンルを選んでね', 'err'); return; }
+    Object.assign(d, { price: u.price, qty: u.qty, planned: u.planned });
+  }
+  busy(true, '登録しています…');
+  try {
+    const r = await call('register', d);
+    busy(false);
+    if (r.zakka.length) r.added = r.zakka[r.zakka.length - 1];
+    last = r; render(r);
+    msg('登録しました 🎉 ' + esc(d.name), 'info');
+  } catch (err) { busy(false); msg('エラー：' + esc(err.message || err), 'err'); }
+}
+</script>
+</body>
+</html>
