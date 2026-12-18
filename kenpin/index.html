@@ -98,10 +98,6 @@
   </div>
 </header>
 <main>
-  <div class="tabs">
-    <button id="t-scan" class="on" onclick="showTab('scan')">📷 撮って検品</button>
-    <button id="t-list" onclick="showTab('list')">📝 まだの物</button>
-  </div>
 
   <section id="p-scan">
     <label class="cam" for="photo">バーコードを撮る<small>賞味期限も一緒に写すと自動で入るよ</small></label>
@@ -115,10 +111,6 @@
     <div class="hint">🎀 雑貨は撮るたびに1個ふえます（まとめて足すボタンもあります）<br>🍬 お菓子・ドリンクはケースかボールの数を押すだけ<br>📅 バーコードと賞味期限を一緒に撮ると、賞味期限も入ります<br>🆕 まだ登録されていない商品は、その場で登録できます（スマレジに登録するかも聞きます）</div>
   </section>
 
-  <section id="p-list" style="display:none">
-    <button class="btn sub" style="width:100%" onclick="loadList()">🔄 一覧を更新</button>
-    <div id="list" class="list"></div>
-  </section>
 </main>
 <div id="busy">読み取り中…</div>
 <canvas id="cv"></canvas>
@@ -146,13 +138,7 @@ function beep(good) {
   if (navigator.vibrate) navigator.vibrate(good ? 60 : [80, 60, 80]);
 }
 
-function showTab(t) {
-  $('p-scan').style.display = t === 'scan' ? '' : 'none';
-  $('p-list').style.display = t === 'list' ? '' : 'none';
-  $('t-scan').classList.toggle('on', t === 'scan');
-  $('t-list').classList.toggle('on', t === 'list');
-  if (t === 'list') loadList();
-}
+function showTab() {}
 
 /* ---------- 写真からバーコードを読む ---------- */
 $('photo').addEventListener('change', async e => {
@@ -362,7 +348,7 @@ async function kSave(row, jan, note) {
     refreshListIfOpen(row, x);
   } catch (err) { busy(false); msg('エラー：' + esc(err.message || err), 'err'); }
 }
-function refreshListIfOpen() { if ($('p-list').style.display !== 'none') loadList(); }
+function refreshListIfOpen() {}
 
 /* ---------- まだの物 ---------- */
 async function loadList() {
