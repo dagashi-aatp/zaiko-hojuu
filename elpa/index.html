@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="エルパ倉庫">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="favicon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#ff6fa5">
+<title>エルパ倉庫</title>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{--pink:#ff6fa5;--pink2:#ffd3e4;--mint:#2fbf95;--mint2:#d4f6ea;--sky:#4aa8f0;--sky2:#dcefff;--yellow:#ffd84d;--ng:#ff5a5f;--ink:#5a3a46;--mut:#9a7f8a;--bg:#fff6f9;--line:#ffd6e6}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "M PLUS Rounded 1c",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;border:0;border-radius:16px;min-height:48px;cursor:pointer}
+input,select{font:inherit;font-size:16px;color:inherit;border:2px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;width:100%}
+header{background:linear-gradient(135deg,var(--pink),#ff9ec3);color:#fff;padding:14px 16px 16px;padding-top:calc(14px + env(safe-area-inset-top));position:sticky;top:0;z-index:5;box-shadow:0 3px 0 #f05a92}
+header .in{max-width:640px;margin:auto;display:flex;align-items:center;gap:12px}
+header img{width:44px;height:44px;border-radius:12px;background:#fff}
+h1{margin:0;font-size:26px;font-weight:800;line-height:1.1}
+header p{margin:2px 0 0;font-size:12px;opacity:.95}
+main{max-width:640px;margin:auto;padding:14px 14px 90px}
+.mode{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.mode button{background:#fff;border:3px solid var(--line);font-weight:800;font-size:18px;min-height:72px;line-height:1.2}
+.mode button small{display:block;font-size:11px;font-weight:500;color:var(--mut)}
+.mode button.in.on{background:var(--mint);border-color:var(--mint);color:#fff}
+.mode button.out.on{background:var(--sky);border-color:var(--sky);color:#fff}
+.mode button.on small{color:#fff}
+.shoot{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;background:var(--ink);color:#fff;font-weight:800;font-size:20px;min-height:64px;border-radius:999px;margin-bottom:10px}
+.shoot input{position:absolute;inset:0;opacity:0;width:100%;height:100%}
+.codebox{display:flex;gap:8px}
+.codebox button{background:var(--pink2);font-weight:800;padding:0 16px;flex:none}
+.card{background:#fff;border:3px solid var(--line);border-radius:20px;padding:14px;margin:12px 0}
+.card.in{border-color:var(--mint)}.card.out{border-color:var(--sky)}
+.row{display:flex;gap:12px;align-items:center}
+.row img{width:76px;height:76px;object-fit:cover;border-radius:12px;flex:none;background:var(--bg)}
+.name{font-weight:800;font-size:18px;line-height:1.3}
+.meta{font-size:12px;color:var(--mut)}
+.now{margin:10px 0;padding:8px 12px;background:var(--bg);border-radius:12px;font-size:14px}
+.now b{font-size:22px}
+.label{font-weight:800;margin:12px 0 6px;font-size:14px}
+.qty{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.qty button{background:var(--pink2);font-weight:800;font-size:20px;min-height:56px}
+.qty button.sel{background:var(--pink);color:#fff}
+.units{display:flex;gap:8px}
+.units button{flex:1;background:#fff;border:2px solid var(--line);font-weight:800}
+.units button.sel{background:var(--ink);color:#fff;border-color:var(--ink)}
+.go{width:100%;font-weight:800;font-size:20px;min-height:60px;color:#fff;margin-top:14px}
+.go.in{background:var(--mint)}.go.out{background:var(--sky)}
+.f{display:block;font-size:13px;font-weight:800;margin-top:10px}
+.f input{margin-top:4px;font-weight:500}
+.msg{border-radius:14px;padding:12px 14px;margin:10px 0;font-weight:800}
+.msg.ok{background:var(--mint2);color:#137a5c}.msg.err{background:#ffe1e1;color:#c0303a}.msg.info{background:var(--sky2);color:#1f6aa8}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:2px solid var(--line);display:flex;z-index:6;padding-bottom:env(safe-area-inset-bottom)}
+.tabs button{flex:1;background:none;border-radius:0;font-weight:800;font-size:13px;min-height:62px;color:var(--mut)}
+.tabs button .ic{display:block;font-size:22px;line-height:1}
+.tabs button.on{color:var(--pink)}
+.list .it{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0}
+.list .it .n{font-weight:800;font-size:15px;line-height:1.3}
+.list .it .q{font-weight:800;font-size:22px;white-space:nowrap}
+.list .it .q small{font-size:12px}
+.list .it.minus .q{color:var(--ng)}
+.list .it.undone{opacity:.45;text-decoration:line-through}
+.tag{display:inline-block;font-size:11px;font-weight:800;border-radius:999px;padding:1px 8px;margin-right:4px}
+.tag.in{background:var(--mint2);color:#137a5c}.tag.out{background:var(--sky2);color:#1f6aa8}.tag.k{background:var(--pink2);color:var(--ink)}
+.sm{background:var(--pink2);font-size:13px;font-weight:800;min-height:36px;padding:0 12px;border-radius:999px;white-space:nowrap}
+.search{margin:4px 0 8px}
+.empty{text-align:center;color:var(--mut);padding:30px 0}
+#busy{position:fixed;inset:0;background:rgba(255,246,249,.85);display:none;align-items:center;justify-content:center;font-weight:800;font-size:18px;z-index:20}
+canvas{display:none}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <img src="apple-touch-icon.png" alt="">
+  <div><h1>エルパ倉庫</h1><p>店に補充した残りを入れる・店に出す</p></div>
+</div></header>
+
+<main>
+<section id="p-scan">
+  <div class="mode">
+    <button class="in on" id="m-in" onclick="setMode('in')">📥 入れる<small>店の残り → エルパ倉庫</small></button>
+    <button class="out" id="m-out" onclick="setMode('out')">📤 出す<small>エルパ倉庫 → 店</small></button>
+  </div>
+  <label class="shoot">📷 バーコードを撮る<input id="photo" type="file" accept="image/*" capture="environment"></label>
+  <div class="codebox"><input id="code" inputmode="numeric" placeholder="JANを打つ・リーダーでピッ"><button onclick="go($('code').value)">さがす</button></div>
+  <div id="msg"></div>
+  <div id="result"></div>
+</section>
+
+<section id="p-stock" style="display:none">
+  <h2 style="margin:4px 0">いまエルパ倉庫にある物</h2>
+  <input class="search" id="q" placeholder="🔍 商品名でさがす" oninput="drawStock()">
+  <div id="stock" class="list"></div>
+</section>
+
+<section id="p-log" style="display:none">
+  <h2 style="margin:4px 0">きろく（新しい順）</h2>
+  <div id="log" class="list"></div>
+</section>
+</main>
+
+<nav class="tabs">
+  <button id="t-scan" class="on" onclick="showTab('scan')"><span class="ic">📷</span>入れる・出す</button>
+  <button id="t-stock" onclick="showTab('stock')"><span class="ic">📦</span>いまの在庫</button>
+  <button id="t-log" onclick="showTab('log')"><span class="ic">📝</span>きろく</button>
+</nav>
+<div id="busy">読み込み中…</div>
+<canvas id="cv"></canvas>
+
+<script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.23.0/umd/index.min.js"></script>
+<script>
+const API_URL = 'https://script.google.com/macros/s/AKfycbxrYd-uqOV20_qWhRQv7FErcTGWAu8c5GN5dbaaeZmo2xM2YB3a5VwoES_veb9PFdpz/exec';
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let mode = 'in', cur = null, pick = { qty: 1, unit: '個' }, stockCache = [];
+
+function call(fn, ...args) {
+  return fetch(API_URL, { method: 'POST', body: JSON.stringify({ fn, args }) })
+    .then(r => r.json()).then(r => { if (!r.ok) throw new Error(r.error); return r.v; });
+}
+function busy(on, t) { $('busy').style.display = on ? 'flex' : 'none'; if (t) $('busy').textContent = t; }
+function msg(t, type) { $('msg').innerHTML = t ? '<div class="msg ' + (type || 'info') + '">' + t + '</div>' : ''; }
+function beep(good) {
+  try { const a = new (window.AudioContext || window.webkitAudioContext)(), o = a.createOscillator(), g = a.createGain();
+    o.frequency.value = good ? 1200 : 300; o.connect(g); g.connect(a.destination); g.gain.value = .15; o.start(); o.stop(a.currentTime + (good ? .12 : .35)); } catch (e) {}
+  if (navigator.vibrate) navigator.vibrate(good ? 60 : [80, 60, 80]);
+}
+
+function setMode(m) {
+  mode = m;
+  $('m-in').classList.toggle('on', m === 'in');
+  $('m-out').classList.toggle('on', m === 'out');
+  if (cur) drawCard();
+}
+function showTab(t) {
+  ['scan', 'stock', 'log'].forEach(x => { $('p-' + x).style.display = x === t ? '' : 'none'; $('t-' + x).classList.toggle('on', x === t); });
+  if (t === 'stock') loadStock();
+  if (t === 'log') loadLog();
+  window.scrollTo(0, 0);
+}
+
+/* ---------- 写真からバーコードを読む ---------- */
+$('photo').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  busy(true, '読み取り中…');
+  try {
+    const code = await decodeFile(f);
+    if (!code) { busy(false); beep(false); msg('バーコードが読めませんでした。大きめに、まっすぐ撮ってください。', 'err'); return; }
+    await go(code);
+  } catch (err) { busy(false); msg('読み取りエラー：' + esc(err.message || err), 'err'); }
+});
+function loadImage(file) {
+  return new Promise((ok, ng) => { const img = new Image(); img.onload = () => ok(img); img.onerror = () => ng(new Error('写真を開けませんでした')); img.src = URL.createObjectURL(file); });
+}
+function drawTo(img, maxSide, rotate) {
+  const cv = $('cv'); let w = img.naturalWidth, h = img.naturalHeight;
+  const s = Math.min(1, maxSide / Math.max(w, h)); w = Math.round(w * s); h = Math.round(h * s);
+  cv.width = rotate ? h : w; cv.height = rotate ? w : h;
+  const ctx = cv.getContext('2d', { willReadFrequently: true });
+  ctx.save(); if (rotate) { ctx.translate(h, 0); ctx.rotate(Math.PI / 2); } ctx.drawImage(img, 0, 0, w, h); ctx.restore();
+  return cv;
+}
+async function decodeFile(file) {
+  const img = await loadImage(file);
+  if ('BarcodeDetector' in window) {
+    try { const r = await new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'itf', 'code_128'] }).detect(drawTo(img, 2000, false)); if (r.length) return r[0].rawValue; } catch (e) {}
+  }
+  const Z = window.ZXing;
+  if (!Z) throw new Error('読み取りの部品が読み込めていません。電波を確かめて開き直してください');
+  const hints = new Map();
+  hints.set(Z.DecodeHintType.POSSIBLE_FORMATS, [Z.BarcodeFormat.EAN_13, Z.BarcodeFormat.EAN_8, Z.BarcodeFormat.UPC_A, Z.BarcodeFormat.UPC_E, Z.BarcodeFormat.ITF, Z.BarcodeFormat.CODE_128]);
+  hints.set(Z.DecodeHintType.TRY_HARDER, true);
+  const reader = new Z.MultiFormatReader(); reader.setHints(hints);
+  for (const [size, rot] of [[1280, false], [1800, false], [900, false], [1280, true], [2400, false], [1800, true]]) {
+    const cv = drawTo(img, size, rot);
+    for (const Bin of [Z.HybridBinarizer, Z.GlobalHistogramBinarizer]) {
+      try { const r = reader.decode(new Z.BinaryBitmap(new Bin(new Z.HTMLCanvasElementLuminanceSource(cv))), hints); if (r && r.getText()) return r.getText(); }
+      catch (e) { reader.reset(); }
+    }
+  }
+  return null;
+}
+
+/* ---------- 商品をさがす ---------- */
+$('code').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); go($('code').value); } });
+async function go(code) {
+  code = String(code || '').replace(/\D/g, ''); $('code').value = '';
+  if (!code) return;
+  busy(true, 'さがしています…');
+  try {
+    const r = await call('scan', code);
+    busy(false);
+    if (r.error) { beep(false); msg(esc(r.error), 'err'); $('result').innerHTML = ''; return; }
+    beep(true); msg('');
+    cur = r; pick = { qty: 1, unit: r.unit || '個' };
+    drawCard();
+  } catch (err) { busy(false); beep(false); msg('エラー：' + esc(err.message || err), 'err'); }
+}
+function nowText(stock) {
+  if (!stock || !stock.length) return 'エルパ倉庫に いまは <b>0</b>';
+  return 'エルパ倉庫に いま ' + stock.map(s => '<b>' + s.qty + '</b> ' + esc(s.unit)).join('・');
+}
+function drawCard() {
+  const x = cur, isIn = mode === 'in';
+  const units = x.kind === '雑貨' ? ['個', 'ケース'] : ['ボール', '個', 'ケース'];
+  if (units.indexOf(pick.unit) < 0) units.unshift(pick.unit);
+  $('result').innerHTML =
+    '<div class="card ' + mode + '">' +
+    (x.found
+      ? '<div class="row">' + (x.img ? '<img src="' + esc(x.img) + '">' : '') + '<div><div class="name">' + esc(x.name) + '</div>' +
+        '<div class="meta"><span class="tag k">' + esc(x.kind) + '</span>' + esc(x.genre || '') + (x.ballSize ? '　1ボール ' + x.ballSize + ' 個' : '') + '　JAN ' + esc(x.jan) + '</div></div></div>'
+      : '<div class="msg info">シートにない商品です。商品名を入れてください（JAN ' + esc(x.jan) + '）</div>' +
+        '<label class="f">商品名<input id="nm" value="' + esc(x.name) + '"></label>') +
+    '<div class="now">' + nowText(x.stock) + '</div>' +
+    '<div class="label">' + (isIn ? '📥 入れる数' : '📤 出す数') + '</div>' +
+    '<div class="qty">' + [1, 2, 3, 4, 5, 6, 10, 12].map(n => '<button class="' + (pick.qty === n ? 'sel' : '') + '" onclick="setQty(' + n + ')">' + n + '</button>').join('') + '</div>' +
+    '<label class="f">ほかの数<input id="qn" inputmode="numeric" placeholder="数字を打つ" value="' + ([1, 2, 3, 4, 5, 6, 10, 12].indexOf(pick.qty) < 0 ? pick.qty : '') + '" oninput="pick.qty=Number(this.value)||0;markQty()"></label>' +
+    '<div class="label">単位</div>' +
+    '<div class="units">' + units.map(u => '<button class="' + (pick.unit === u ? 'sel' : '') + '" onclick="setUnit(\'' + u + '\')">' + u + '</button>').join('') + '</div>' +
+    '<label class="f">メモ（なくてOK）<input id="memo" placeholder="例：棚の上段"></label>' +
+    '<button class="go ' + mode + '" onclick="save(false)">' + (isIn ? '📥 エルパ倉庫に入れた' : '📤 店に出した') + '</button>' +
+    '</div>';
+}
+function setQty(n) { pick.qty = n; const q = $('qn'); if (q) q.value = ''; markQty(); }
+function markQty() { document.querySelectorAll('.qty button').forEach(b => b.classList.toggle('sel', Number(b.textContent) === pick.qty)); }
+function setUnit(u) { pick.unit = u; document.querySelectorAll('.units button').forEach(b => b.classList.toggle('sel', b.textContent === u)); }
+
+async function save(force) {
+  const x = cur;
+  const name = x.found ? x.name : ($('nm') ? $('nm').value.trim() : '');
+  if (!name) { msg('商品名を入れてください', 'err'); return; }
+  if (!(pick.qty > 0)) { msg('数を選んでください', 'err'); return; }
+  busy(true, '記録しています…');
+  try {
+    const r = await call('record', { type: mode, jan: x.jan, name, kind: x.kind, qty: pick.qty, unit: pick.unit, memo: $('memo') ? $('memo').value : '', force });
+    busy(false);
+    if (r.warn) {
+      if (confirm(r.msg)) return save(true);
+      return;
+    }
+    beep(true);
+    msg((r.type === '入れた' ? '📥 ' : '📤 ') + esc(r.name) + ' を ' + r.qty + ' ' + esc(r.unit) + ' ' + r.type + '！<br><span style="font-weight:500">' + nowText(r.stock) + '</span>' +
+      ' <button class="sm" onclick="undoOne(\'' + r.id + '\')">取り消す</button>', 'ok');
+    $('result').innerHTML = ''; cur = null;
+  } catch (err) { busy(false); beep(false); msg('エラー：' + esc(err.message || err), 'err'); }
+}
+async function undoOne(id) {
+  busy(true, '取り消しています…');
+  try { const h = await call('undo', id); busy(false); msg('取り消しました', 'info'); if ($('p-log').style.display !== 'none') drawLog(h); }
+  catch (err) { busy(false); msg('エラー：' + esc(err.message || err), 'err'); }
+}
+
+/* ---------- いまの在庫 ---------- */
+async function loadStock() {
+  $('stock').innerHTML = '<div class="empty">読み込み中…</div>';
+  try { stockCache = await call('stock'); drawStock(); }
+  catch (err) { $('stock').innerHTML = '<div class="msg err">エラー：' + esc(err.message || err) + '</div>'; }
+}
+function drawStock() {
+  const q = $('q').value.trim();
+  const l = stockCache.filter(s => !q || s.name.indexOf(q) >= 0 || s.jan.indexOf(q) >= 0);
+  $('stock').innerHTML = l.length ? l.map(s =>
+    '<div class="it' + (s.qty < 0 ? ' minus' : '') + '"><div><div class="n">' + esc(s.name) + '</div><div class="meta"><span class="tag k">' + esc(s.kind) + '</span>JAN ' + esc(s.jan) + '　' + esc(s.last) + '</div></div>' +
+    '<div class="q">' + s.qty + '<small> ' + esc(s.unit) + '</small></div></div>').join('') +
+    '<p class="meta">マイナスは、入れた記録より多く出した物です（入れたときの記録もれ）。</p>'
+    : '<div class="empty">' + (q ? '見つかりません' : 'まだ何も入っていません') + '</div>';
+}
+
+/* ---------- きろく ---------- */
+async function loadLog() {
+  $('log').innerHTML = '<div class="empty">読み込み中…</div>';
+  try { drawLog(await call('history')); }
+  catch (err) { $('log').innerHTML = '<div class="msg err">エラー：' + esc(err.message || err) + '</div>'; }
+}
+function drawLog(h) {
+  $('log').innerHTML = h.length ? h.map(l =>
+    '<div class="it' + (l.undone ? ' undone' : '') + '"><div><div class="n"><span class="tag ' + (l.type === '出した' ? 'out' : 'in') + '">' + esc(l.type) + '</span>' + esc(l.name) + '</div>' +
+    '<div class="meta">' + esc(l.at) + (l.memo ? '　' + esc(l.memo) : '') + '</div></div>' +
+    '<div style="text-align:right"><div class="q">' + l.qty + '<small> ' + esc(l.unit) + '</small></div>' +
+    (l.undone ? '' : '<button class="sm" onclick="undoOne(\'' + l.id + '\')">取り消す</button>') + '</div></div>').join('')
+    : '<div class="empty">まだ記録がありません</div>';
+}
+</script>
+</body>
+</html>
