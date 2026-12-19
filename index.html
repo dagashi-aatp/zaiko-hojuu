@@ -80,6 +80,7 @@ main{max-width:900px;margin:auto;padding:16px}
 .dlg .row{justify-content:flex-end;margin-top:14px}
 .dlg button{padding:0 18px;font-weight:800;background:var(--line)}
 .dlg .yes{background:var(--pink);color:#fff}
+.it.dup{outline:4px solid #ff4d6d;outline-offset:2px;animation:dupb .5s 4 alternate}@keyframes dupb{to{outline-color:#ffd23f}}
 </style>
 </head>
 <body>
@@ -198,7 +199,7 @@ function render(){
 function setView(v){view=v;$("tTodo").className=v==="todo"?"on":"";$("tDone").className="d"+(v==="done"?" on":"");render()}
 $("tTodo").onclick=function(){setView("todo")};
 $("tDone").onclick=function(){setView("done")};
-function ask(t,fn){$("dlgText").textContent=t;onYes=fn;$("dlg").className="dlg on"}
+function ask(t,fn,yes){$("dlgText").textContent=t;$("dlgText").style.whiteSpace="pre-line";$("dlgYes").textContent=yes||"消す";onYes=fn;$("dlg").className="dlg on"}
 $("dlgNo").onclick=function(){$("dlg").className="dlg"};
 $("dlgYes").onclick=function(){$("dlg").className="dlg";var f=onYes;onYes=null;if(f)f()};
 $("clear").onclick=function(){
@@ -209,7 +210,18 @@ $("janBtn").onclick=function(){var b=$("janBox");b.hidden=!b.hidden;if(!b.hidden
 function addJan(code){
   code=String(code||"").replace(/\D/g,"");
   if(code.length<8){msg("JANが読めませんでした。もう一度とるか、数字を入れてください。");return}
-  msg("JAN "+code+" をさがしています…");setView("todo");
+  setView("todo");
+  var dup=items.filter(function(x){return!x.done&&String(x.jan||"").replace(/\D/g,"")===code})[0];
+  if(dup){
+    var de=els[dup.id];if(de){de.scrollIntoView({behavior:"smooth",block:"center"});de.classList.add("dup");setTimeout(function(){de.classList.remove("dup")},4000)}
+    msg("⚠ 既に入力あり："+(dup.name||"JAN "+code));
+    ask("⚠ 既に入力あり\n\n"+(dup.name?"「"+dup.name+"」":"JAN "+code)+" はもう「とってきて」に "+dup.qty+(dup.unit||"個")+" 入っています。\n\n数を1つ増やしますか？",function(){doAddJan(code)},"数を増やす");
+    return;
+  }
+  doAddJan(code);
+}
+function doAddJan(code){
+  msg("JAN "+code+" をさがしています…");
   run("addJan",[code],function(r){setItems(r.items);var f=r.found;msg(f.name?"「"+f.name+"」を足しました"+(f.loc?"（ロケ "+f.loc+"）":""):"JAN "+code+" はシートに見つかりませんでした。カードに名前を入れてください。");$("janIn").value=""})
 }
 $("janGo").onclick=function(){addJan($("janIn").value)};
