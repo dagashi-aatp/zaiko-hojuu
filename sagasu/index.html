@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>商品さがし</title>
+<meta name="referrer" content="no-referrer">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-title" content="商品さがし">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#ffb347">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff6ea;--card:#fff;--ink:#1c2040;--mut:#6b6f86;--y:#ffb347;--or:#ff8c1a;--pink:#ff4f8b;--line:#f3dcc0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "M PLUS Rounded 1c",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:14px;min-height:44px}
+input{font:inherit;font-size:16px;color:inherit}
+header{background:var(--y);padding:calc(14px + env(safe-area-inset-top)) 16px 16px;position:sticky;top:0;z-index:5;box-shadow:0 2px 0 rgba(0,0,0,.06)}
+header .in{max-width:900px;margin:auto;display:grid;gap:10px}
+h1{font-size:clamp(24px,6vw,34px);line-height:1.05;margin:0;font-weight:800}
+.bar{display:flex;gap:8px}
+.bar input{flex:1;border:3px solid var(--ink);border-radius:14px;padding:10px 12px;font-size:20px;background:#fff;min-height:54px}
+.bar .x{background:#fff;border:3px solid var(--ink);width:54px;font-size:22px;font-weight:800}
+.shoot{display:flex;align-items:center;justify-content:center;gap:10px;background:var(--ink);color:#fff;border-radius:999px;font-weight:800;font-size:18px;min-height:54px;position:relative;cursor:pointer}
+.shoot svg{width:26px;height:26px}
+.shoot input{position:absolute;inset:0;opacity:0;width:100%}
+main{max-width:900px;margin:auto;padding:14px 16px 40px}
+.msg{padding:10px 14px;border-radius:12px;background:var(--card);border:2px dashed var(--line);color:var(--mut);margin-bottom:12px;font-size:15px}
+.msg:empty{display:none}
+.msg.big{border:3px solid var(--pink);color:var(--ink);font-weight:800}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:14px}
+.it{background:var(--card);border-radius:18px;overflow:hidden;border:2px solid var(--line);display:flex;flex-direction:column}
+.it.hit{grid-column:1/-1;border:4px solid var(--or)}
+.ph{aspect-ratio:1/1;background:#fff;display:grid;place-items:center;position:relative}
+.it.hit .ph{max-height:60vh;aspect-ratio:auto;height:min(60vh,420px)}
+.ph img{width:100%;height:100%;object-fit:contain;display:block}
+.ph .no{color:var(--mut);font-weight:800;position:absolute}
+.bd{padding:10px 12px 12px;display:grid;gap:4px}
+.nm{font-weight:800;line-height:1.35}
+.it.hit .nm{font-size:22px}
+.mk{font-size:13px;color:var(--mut);display:flex;gap:8px;flex-wrap:wrap}
+.mk b{background:var(--y);color:var(--ink);padding:0 8px;border-radius:99px;font-weight:800}
+.jan{font:800 19px/1.2 ui-monospace,Menlo,monospace;letter-spacing:.04em}
+.it.hit .jan{font-size:26px}
+.jan em{font-style:normal;background:#ffe08a;border-radius:4px}
+.more{display:block;margin:16px auto 0;background:var(--card);border:2px solid var(--line);padding:0 22px;font-weight:800}
+.help{margin-top:28px;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:4px 14px}
+.help summary{font-weight:800;min-height:44px;display:flex;align-items:center;cursor:pointer}
+.help p{font-size:15px;margin:8px 0 12px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <h1>商品さがし</h1>
+  <div class="bar"><input id="q" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="JAN か 商品名（一部でOK）"><button class="x" id="clr" aria-label="消す">×</button></div>
+  <label class="shoot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.6"/></svg>バーコードを写真で読む<input id="cam" type="file" accept="image/*"></label>
+</div></header>
+<main>
+  <div class="msg" id="msg">読みこみ中…</div>
+  <div id="list"></div>
+  <button class="more" id="more" hidden>もっと見る</button>
+  <details class="help">
+    <summary>使い方</summary>
+    <p>① 上の欄にJANを入れる（バーコードリーダーでピッでもOK）か、「バーコードを写真で読む」でバーコードをとると、その商品の写真と名前が大きく出ます。</p>
+    <p>② JANの下4けただけ、商品名の一部（「うまい棒」など）でもさがせます。</p>
+    <p>写真が「写真なし」の商品は、まだ写真が登録されていない商品です。</p>
+  </details>
+  <details class="help">
+    <summary>スマホのホーム画面に入れるには</summary>
+    <p><b>iPhone（Safari）</b><br>① 下のまん中の「共有」ボタン（四角から上向きの矢印）を押す<br>② 「ホーム画面に追加」を押す<br>③ 右上の「追加」を押す</p>
+    <p><b>Android（Chrome）</b><br>① 右上の「︙」を押す<br>② 「ホーム画面に追加」を押す<br>③ 「追加」を押す</p>
+    <p>ホーム画面の「さがす」アイコンから、アプリのように開けます。</p>
+  </details>
+</main>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var data=[],shown=[],limit=60;
+function msg(t,big){var m=$("msg");m.textContent=t||"";m.className="msg"+(big?" big":"")}
+function norm(s){return String(s||"").toLowerCase().normalize("NFKC").replace(/\s+/g,"")}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+
+function card(it,hit,q){
+  var d=document.createElement("article");d.className="it"+(hit?" hit":"");
+  var jan=esc(it.j);
+  if(q&&/^\d+$/.test(q)){var i=it.j.indexOf(q);if(i>=0)jan=esc(it.j.slice(0,i))+"<em>"+esc(q)+"</em>"+esc(it.j.slice(i+q.length))}
+  d.innerHTML='<div class="ph"><span class="no">写真なし</span></div><div class="bd"><div class="mk"><b></b><span class="m"></span></div><div class="nm"></div><div class="jan">'+jan+'</div></div>';
+  d.querySelector("b").textContent=it.k;d.querySelector(".m").textContent=it.m;d.querySelector(".nm").textContent=it.n;
+  if(it.u){var im=new Image();im.alt=it.n;im.loading=hit?"eager":"lazy";im.referrerPolicy="no-referrer";
+    im.onload=function(){d.querySelector(".no").hidden=true};im.onerror=function(){im.remove()};
+    im.src=it.u;d.querySelector(".ph").appendChild(im)}
+  return d;
+}
+function render(q){
+  var list=$("list");list.innerHTML="";
+  var hit=shown.length===1;
+  shown.slice(0,limit).forEach(function(it){list.appendChild(card(it,hit,q))});
+  $("more").hidden=shown.length<=limit;
+}
+function search(raw){
+  var q=norm(raw);limit=60;
+  if(!q){shown=data;msg("全部で"+data.length+"品。JANか商品名を入れてさがしてください。");render("");return}
+  var dig=q.replace(/\D/g,"");
+  if(/^\d+$/.test(q)){
+    var ex=data.filter(function(x){return x.j===q});
+    shown=ex.length?ex:data.filter(function(x){return x.j.indexOf(q)>=0});
+  }else{
+    var ws=q.split(/[・,、]/).filter(Boolean);
+    shown=data.filter(function(x){var t=norm(x.n+x.m);return ws.every(function(w){return t.indexOf(w)>=0})});
+  }
+  if(!shown.length)msg(/^\d+$/.test(q)&&q.length>=8?"JAN "+q+" は見つかりませんでした。お菓子の一覧に入っていない商品かもしれません。":"見つかりませんでした。",true);
+  else if(shown.length===1)msg("見つかりました！");
+  else msg(shown.length+"品 見つかりました。");
+  render(/^\d+$/.test(q)?q:"");
+}
+var t=null;
+$("q").addEventListener("input",function(){clearTimeout(t);var v=this.value;t=setTimeout(function(){search(v)},150)});
+$("q").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();search(this.value);if(/^\d{8,}$/.test(norm(this.value)))this.select()}});
+$("clr").onclick=function(){$("q").value="";search("");$("q").focus()};
+$("more").onclick=function(){limit+=60;var q=norm($("q").value);var l=$("list"),hit=false;shown.slice(limit-60,limit).forEach(function(it){l.appendChild(card(it,hit,/^\d+$/.test(q)?q:""))});$("more").hidden=shown.length<=limit};
+
+var zx=null,zxFail=false;
+function loadZx(cb){if(zx)return cb(true);if(zxFail)return cb(false);var sc=document.createElement("script");sc.src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js";sc.onload=function(){try{zx=new ZXing.BrowserMultiFormatReader();cb(true)}catch(e){zxFail=true;cb(false)}};sc.onerror=function(){zxFail=true;cb(false)};document.head.appendChild(sc)}
+function readCode(f,cb){
+  loadZx(function(ok){
+    if(!ok)return cb(null);
+    var url=URL.createObjectURL(f),img=new Image();
+    img.onerror=function(){cb(null)};
+    img.onload=function(){
+      var tries=[1400,900,2000],i=0;
+      (function next(){
+        if(i>=tries.length)return cb(null);
+        var s=Math.min(1,tries[i++]/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=img.width*s;c.height=img.height*s;c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+        var im2=new Image();im2.onload=function(){zx.decodeFromImageElement(im2).then(function(r){var t=String(r.getText()).replace(/\D/g,"");if(t.length>=8)cb(t);else next()},function(){next()})};im2.src=c.toDataURL("image/jpeg",.9);
+      })();
+    };
+    img.src=url;
+  });
+}
+$("cam").addEventListener("change",function(e){
+  var f=e.target.files[0];e.target.value="";if(!f)return;
+  msg("バーコードを読んでいます…");
+  readCode(f,function(code){
+    if(code){$("q").value=code;search(code);window.scrollTo(0,0)}
+    else msg("バーコードが読めませんでした。バーコードを画面いっぱいに、まっすぐとり直すか、数字を入れてください。",true);
+  });
+});
+
+fetch("data.json?v=1",{cache:"no-cache"}).then(function(r){return r.json()}).then(function(d){data=d;search($("q").value)},function(){msg("一覧が読みこめませんでした。電波のよいところで開き直してください。",true)});
+})();
+</script>
+</body>
+</html>
