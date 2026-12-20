@@ -1,8 +1,7 @@
 {
- "id": "./",
  "name": "商品さがし",
  "short_name": "さがす",
- "start_url": "./index.html",
+ "start_url": "./",
  "scope": "./",
  "display": "standalone",
  "background_color": "#fff6ea",
