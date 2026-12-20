@@ -33,7 +33,8 @@ nav a.on{background:var(--bg);color:var(--pk)}
 nav small{display:block;font-weight:500;font-size:13px}
 </style>
 <header><div class="w">
-<h1>SD 在庫と新商品</h1>
+<h1 style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">SD 在庫と新商品 <button id="upd" type="button" style="font:inherit;font-size:14px;font-weight:700;min-height:40px;padding:0 14px;border-radius:20px;border:0;background:#fff;color:#ff5c93;vertical-align:middle;cursor:pointer">↻ 更新</button> <button id="inst" hidden style="font:inherit;font-size:14px;font-weight:700;min-height:40px;padding:0 14px;border-radius:20px;border:0;background:#fff;color:#ff5c93;vertical-align:middle;cursor:pointer">Macのアプリにする</button></h1>
+<p id="at" style="margin:-6px 0 12px;font-size:13px;opacity:.95"></p>
 <nav><a href="#zaiko" id="tZ">今の在庫<small id="cZ">SDで仕入れた物</small></a><a href="#shin" id="tS">新商品<small id="cS">まだ仕入れていない物</small></a></nav>
 </div></header>
 
@@ -96,7 +97,8 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const yen=v=>v===''||v==null?'—':'¥'+esc(String(v).replace(/(\d)(?=(\d{3})+(?!\d))/g,'$1,'));
 const num=v=>{const m=String(v??'').match(/\d+/);return m?+m[0]:1e9};
 const data={zaiko:null,shin:null},img={zaiko:{},shin:{}};
-let view='zaiko',rows=[],lim=60,gsel='';
+let view='zaiko',rows=[],lim=60,gsel='',bust=Date.now();
+const meta=()=>fetch('meta.json?t='+bust,{cache:'no-store'}).then(r=>r.json()).then(m=>{$('at').textContent='データ：'+m.at+' 時点'}).catch(()=>{});
 const V={
  zaiko:{file:'stock.json',img:'img_stock.json',
   note:'SDの購入履歴（10月〜12月）で仕入れた物。「残り在庫」はスマレジの在庫数（店＋C倉庫）で、12/20昼の数です。残り2個以下に「残りわずか」をつけ、少ない順に並べています。マイナスはスマレジの数がずれている物です。',
@@ -128,13 +130,16 @@ function draw(){
  $('list').innerHTML=rows.slice(0,lim).map(v.card).join('')||'<p>見つかりません</p>';
  $('more').hidden=rows.length<=lim;
 }
-async function load(k){if(data[k])return;const v=V[k];const [d,i]=await Promise.all([fetch(v.file).then(r=>r.json()),fetch(v.img).then(r=>r.json()).catch(()=>({}))]);data[k]=k==='shin'?d.filter(x=>!/ミクッピー|みくっぴー/.test(x.n)):d;img[k]=i;$(k==='zaiko'?'cZ':'cS').textContent=(k==='zaiko'?'SDで仕入れた物 ':'まだ仕入れていない物 ')+data[k].length+'件'}
+async function load(k){if(data[k])return;const v=V[k];const [d,i]=await Promise.all([fetch(v.file+'?t='+bust,{cache:'no-store'}).then(r=>r.json()),fetch(v.img+'?t='+bust).then(r=>r.json()).catch(()=>({}))]);data[k]=k==='shin'?d.filter(x=>!/ミクッピー|みくっぴー/.test(x.n)):d;img[k]=i;$(k==='zaiko'?'cZ':'cS').textContent=(k==='zaiko'?'SDで仕入れた物 ':'まだ仕入れていない物 ')+data[k].length+'件'}
 async function go(){view=location.hash==='#shin'?'shin':'zaiko';$('tZ').className=view==='zaiko'?'on':'';$('tS').className=view==='shin'?'on':'';lim=60;gsel='';$('q').value='';opts();draw();try{await load(view);opts();draw()}catch(e){$('list').innerHTML='<p>読み込めませんでした</p>'}}
 ['q','shop','fz','sort'].forEach(i=>$(i).addEventListener('input',()=>{lim=60;draw()}));
 $('gen').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;gsel=b.dataset.g;lim=60;gchips();draw()});
 $('more').addEventListener('click',()=>{lim+=60;draw()});
 addEventListener('hashchange',go);
 addEventListener('claude:export',e=>e.detail.setRows('#list',rows.map(d=>({'商品名':d.n,'仕入れ先':d.s,'リンク':'https://www.superdelivery.com/p/r/pd_p/'+d.id+'/','JAN':d.jan||'','卸単価':d.p,'最低ロット':d.lot??'','残り在庫':d.rem??''}))));
+(async()=>{try{const dk=await window.claude?.use?.('desktop');const st=await dk?.install?.state?.();const b=$('inst');if(st==='available'){b.hidden=false;b.onclick=()=>dk.install.request()}else if(st==='installed'&&dk.install.open){b.textContent='Macのアプリで開く';b.hidden=false;b.onclick=()=>dk.install.open()}}catch(e){}})();
+meta();
+$('upd').addEventListener('click',async()=>{const b=$('upd');b.disabled=true;b.textContent='更新中…';bust=Date.now();data.zaiko=data.shin=null;img.zaiko={};img.shin={};await meta();await go();load(view==='zaiko'?'shin':'zaiko').catch(()=>{});b.textContent='↻ 更新';b.disabled=false});
 go();load(location.hash==='#shin'?'zaiko':'shin').then(()=>{}).catch(()=>{});
 }
 </script>
