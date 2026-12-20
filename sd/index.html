@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-title" content="SD在庫">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#ff5c93">
+<title>SD 在庫と新商品</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff7fa,#1c1418);--card:light-dark(#fff,#2a1d24);--ink:light-dark(#2a1b22,#f6e9ef);--pk:light-dark(#ff5c93,#ff7aa8);--soft:light-dark(#ffe3ee,#3a2230);--line:light-dark(#f3cfdc,#4a2e3c);--mut:light-dark(#8a6474,#c9a7b6);--ok:light-dark(#1f8a5b,#5fd39c);--warn:light-dark(#d9480f,#ff9a5c);--blue:light-dark(#2563c9,#7fb0ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Zen Maru Gothic",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--pk);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 16px 0}
+header .w{max-width:1240px;margin:auto}
+h1{font-size:clamp(24px,4.5vw,36px);line-height:1.1;margin:0 0 14px;font-weight:900}
+nav{display:flex;gap:6px}
+nav a{flex:1 1 0;text-align:center;text-decoration:none;font-weight:900;font-size:17px;padding:12px 8px;border-radius:16px 16px 0 0;background:rgba(255,255,255,.25);color:#fff}
+nav a.on{background:var(--bg);color:var(--pk)}
+nav small{display:block;font-weight:500;font-size:13px}
+</style>
+<header><div class="w">
+<h1>SD 在庫と新商品</h1>
+<nav><a href="#zaiko" id="tZ">今の在庫<small id="cZ">SDで仕入れた物</small></a><a href="#shin" id="tS">新商品<small id="cS">まだ仕入れていない物</small></a></nav>
+</div></header>
+
+<style>
+.bar{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 16px}
+.bar form{max-width:1240px;margin:auto;display:flex;flex-wrap:wrap;gap:8px}
+input,select{font:inherit;font-size:16px;min-height:44px;padding:6px 12px;border:1.5px solid var(--line);border-radius:22px;background:var(--card);color:var(--ink)}
+input{flex:1 1 200px}
+input:focus,select:focus,a:focus-visible{outline:3px solid var(--pk);outline-offset:1px}
+.gen{max-width:1240px;margin:8px auto 0;display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.gen button{flex:none;font:inherit;font-size:14px;font-weight:700;min-height:40px;padding:0 14px;border-radius:20px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;white-space:nowrap}
+.gen button[aria-pressed=true]{background:var(--pk);border-color:var(--pk);color:#fff}
+.gen small{font-weight:500;margin-left:4px;opacity:.8}
+.sum{max-width:1240px;margin:8px auto 0;font-size:14px;color:var(--mut)}
+.sum b{color:var(--ink);font-size:16px}
+</style>
+<div class="bar"><form id="f" onsubmit="return false">
+<input id="q" type="search" placeholder="商品名・JANでさがす">
+<select id="shop"><option value="">仕入れ先：すべて</option></select>
+<select id="fz"></select>
+<select id="sort"></select>
+</form><div class="gen" id="gen" role="group" aria-label="分野"></div><p class="sum" id="sum"></p></div>
+
+<style>
+main{max-width:1240px;margin:auto;padding:14px 16px calc(40px + env(safe-area-inset-bottom))}
+.note{font-size:13px;color:var(--mut);margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.c{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;align-content:start}
+.c.hot{border:2px solid var(--warn)}
+.ph{width:110px;height:110px;border-radius:12px;background:#fff;display:grid;place-items:center;overflow:hidden;border:1px solid var(--line)}
+.ph img{width:100%;height:100%;object-fit:contain}
+.ph span{font-size:12px;color:#999}
+.nm{font-weight:700;font-size:15px;line-height:1.35;margin:0 0 4px}
+.sh{font-size:13px;color:var(--mut);margin:0 0 6px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:1px 10px;font-size:14px;margin:0}
+.kv dt{color:var(--mut)}.kv dd{margin:0;font-weight:700}
+.tags{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:13px;padding:2px 10px;border-radius:12px;white-space:nowrap;font-weight:700}
+.t-hot{background:var(--warn);color:#fff}
+.t-ok{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.t-low{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.t-info{background:color-mix(in srgb,var(--blue) 14%,transparent);color:var(--blue)}
+.t-mut{border:1px solid var(--line);color:var(--mut);font-weight:500}
+.rem{margin:0 0 6px;font-size:14px;color:var(--mut)}.rem b{font-size:28px;color:var(--ink);margin:0 2px}.rem.low b{color:var(--warn)}
+.dup{grid-column:1/-1;font-size:13px;color:var(--warn);font-weight:700;margin:0}
+.lotn{grid-column:1/-1;margin:0;font-size:12px;color:var(--mut)}
+.cart{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;border-radius:22px;background:var(--pk);color:#fff;text-decoration:none;font-weight:900}
+.more{display:block;margin:18px auto 0;font:inherit;font-weight:700;min-height:44px;padding:0 26px;border-radius:22px;border:0;background:var(--pk);color:#fff;cursor:pointer}
+</style>
+<main>
+<p class="note" id="note"></p>
+<div class="grid" id="list"><p>読み込み中…</p></div>
+<button class="more" id="more" hidden>もっと見る</button>
+</main>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const yen=v=>v===''||v==null?'—':'¥'+esc(String(v).replace(/(\d)(?=(\d{3})+(?!\d))/g,'$1,'));
+const num=v=>{const m=String(v??'').match(/\d+/);return m?+m[0]:1e9};
+const data={zaiko:null,shin:null},img={zaiko:{},shin:{}};
+let view='zaiko',rows=[],lim=60,gsel='';
+const V={
+ zaiko:{file:'stock.json',img:'img_stock.json',
+  note:'SDの購入履歴（10月〜12月）で仕入れた物。「残り在庫」はスマレジの在庫数（店＋C倉庫）で、12/20昼の数です。残り2個以下に「残りわずか」をつけ、少ない順に並べています。マイナスはスマレジの数がずれている物です。',
+  fz:[['','すべて'],['cand','残りわずか（2個以下）'],['zero','残り0（売り切れ）'],['sold','12/19に売れた物'],['ship','出荷待ち'],['ng','SDで完売になった物']],
+  sort:[['','並び：残りが少ない順'],['sold','12/19によく売れた順'],['p','卸単価が安い順'],['s','仕入れ先順']],
+  ok:(d,f)=>!f||(f==='cand'?d.cand:f==='zero'?(d.rem!=null&&d.rem<=0):f==='sold'?d.sold>0:f==='ship'?d.st==='出荷準備中':d.ng>0),
+  card:d=>`<div class="c${d.cand?' hot':''}">${ph(d)}<div><p class="nm">${esc(d.n)}</p><p class="sh">${esc(d.g||'')}・${esc(d.s)}・${esc(d.last)}注文</p><p class="rem${d.cand?' low':''}">残り在庫 <b>${d.rem==null?'—':esc(d.rem)}</b>${d.rem==null?'':'個'}</p><dl class="kv"><dt>仕入れ数</dt><dd>${esc(d.q)}個</dd><dt>12/19に売れた</dt><dd>${esc(d.sold)}個</dd><dt>卸単価</dt><dd>${yen(d.p)}</dd><dt>最低ロット</dt><dd>${d.lot!=null?esc(d.lot)+'点':'—'}</dd></dl></div><div class="tags">${d.rem!=null&&d.rem<=0?'<span class="tag t-hot">売り切れ</span>':d.cand?'<span class="tag t-hot">残りわずか</span>':''}${d.rem!=null&&d.rem<0?'<span class="tag t-mut">スマレジの数がずれています</span>':''}${d.rem==null?'<span class="tag t-mut">スマレジに見つからない</span>':''}${d.st==='出荷準備中'?`<span class="tag t-info">出荷待ち${d.sd?'（'+esc(d.sd)+'）':''}</span>`:''}${d.ng>0?`<span class="tag t-low">SDで完売 ${esc(d.ng)}個入らず</span>`:''}${d.jan?`<span class="tag t-mut">JAN ${esc(d.jan)}</span>`:''}</div>${cart(d)}</div>`},
+ shin:{file:'data.json',img:'img_new.json',
+  note:'SDのお菓子モチーフ雑貨のうち、雑貨仕入れシートに無い物。卸単価・最低ロットは11/23時点、在庫は12/20に確かめられた分だけ。ミクッピーは出しません。',
+  fz:[['','すべて'],['nodup','今の在庫とかぶらない物'],['dup','今の在庫とかぶりそうな物'],['low','SD在庫のこりわずか'],['ok','SD在庫あり（確認済み）'],['未購入','JANで未購入と確認'],['要確認','JANなし・要確認']],
+  sort:[['','並び：元の順'],['p','卸単価が安い順'],['lot','最低ロットが少ない順'],['s','仕入れ先順']],
+  ok:(d,f)=>!f||(f==='dup'?!!d.dup:f==='nodup'?!d.dup:f==='low'?/残り/.test(d.st):f==='ok'?(d.st==='あり'||/残り/.test(d.st)):d.c===f),
+  card:d=>`<div class="c">${ph(d)}<div><p class="nm">${esc(d.n)}</p><p class="sh">${esc(d.g||'')}・${esc(d.s)}</p><dl class="kv"><dt>卸単価</dt><dd>${yen(d.p)}</dd><dt>上代</dt><dd>${yen(d.j)}</dd><dt>最低ロット</dt><dd>${d.lot!=null?esc(d.lot)+'点':'—'}</dd><dt>SD在庫</dt><dd>${esc(d.st)}</dd></dl></div><div class="tags">${/残り/.test(d.st)?`<span class="tag t-low">${esc(d.st)}</span>`:d.st==='あり'?'<span class="tag t-ok">在庫あり</span>':''}${d.c==='要確認'?'<span class="tag t-mut">JANなし・要確認</span>':''}</div>${d.dup?`<p class="dup">今の在庫とかぶりそう：「${esc(d.dup)}」</p>`:''}${cart(d)}</div>`}
+};
+const ph=d=>{const u=img[view][d.id];return `<div class="ph">${u&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(u)?`<img src="${u}" alt="" loading="lazy">`:'<span>写真なし</span>'}</div>`};
+const cart=d=>`<p class="lotn">SDのページで、セット（例：1セット3点）と数を選んでカゴに入れてください</p><a class="cart" href="https://www.superdelivery.com/p/r/pd_p/${esc(d.id)}/" target="_blank" rel="noopener">SDでカゴに入れる →</a>`;
+function opts(){const v=V[view];$('fz').innerHTML=v.fz.map(([a,b])=>`<option value="${a}">${b}</option>`).join('');$('sort').innerHTML=v.sort.map(([a,b])=>`<option value="${a}">${b}</option>`).join('');const shops=[...new Set((data[view]||[]).map(x=>x.s))].sort((a,b)=>a.localeCompare(b,'ja'));$('shop').innerHTML='<option value="">仕入れ先：すべて</option>'+shops.map(s=>`<option>${esc(s)}</option>`).join('');$('note').textContent=v.note;gchips()}
+function gchips(){const all=data[view]||[];const c={};all.forEach(d=>c[d.g||'その他']=(c[d.g||'その他']||0)+1);const ks=Object.keys(c).sort((a,b)=>(a==='その他')-(b==='その他')||c[b]-c[a]);$('gen').innerHTML=[['','すべて',all.length],...ks.map(k=>[k,k,c[k]])].map(([k,l,n])=>`<button type="button" data-g="${esc(k)}" aria-pressed="${k===gsel}">${esc(l)}<small>${n}</small></button>`).join('')}
+function draw(){
+ const v=V[view],all=data[view];if(!all){$('list').innerHTML='<p>読み込み中…</p>';return}
+ const q=$('q').value.trim().toLowerCase(),sh=$('shop').value,f=$('fz').value,so=$('sort').value;
+ rows=all.filter(d=>(!gsel||(d.g||'その他')===gsel)&&(!q||(d.n+' '+(d.jan||'')).toLowerCase().includes(q))&&(!sh||d.s===sh)&&v.ok(d,f));
+ if(so==='p')rows=[...rows].sort((a,b)=>num(a.p)-num(b.p));
+ if(so==='lot')rows=[...rows].sort((a,b)=>(a.lot??1e9)-(b.lot??1e9));
+ if(so==='s')rows=[...rows].sort((a,b)=>a.s.localeCompare(b.s,'ja'));
+ if(so==='sold')rows=[...rows].sort((a,b)=>b.sold-a.sold);
+ const extra=view==='zaiko'?`　残りわずか <b>${all.filter(d=>d.cand).length}</b>件`:`　かぶりそう <b>${all.filter(d=>d.dup).length}</b>件`;
+ $('sum').innerHTML=`<b>${rows.length}</b>件を表示（全${all.length}件）${extra}`;
+ $('list').innerHTML=rows.slice(0,lim).map(v.card).join('')||'<p>見つかりません</p>';
+ $('more').hidden=rows.length<=lim;
+}
+async function load(k){if(data[k])return;const v=V[k];const [d,i]=await Promise.all([fetch(v.file).then(r=>r.json()),fetch(v.img).then(r=>r.json()).catch(()=>({}))]);data[k]=k==='shin'?d.filter(x=>!/ミクッピー|みくっぴー/.test(x.n)):d;img[k]=i;$(k==='zaiko'?'cZ':'cS').textContent=(k==='zaiko'?'SDで仕入れた物 ':'まだ仕入れていない物 ')+data[k].length+'件'}
+async function go(){view=location.hash==='#shin'?'shin':'zaiko';$('tZ').className=view==='zaiko'?'on':'';$('tS').className=view==='shin'?'on':'';lim=60;gsel='';$('q').value='';opts();draw();try{await load(view);opts();draw()}catch(e){$('list').innerHTML='<p>読み込めませんでした</p>'}}
+['q','shop','fz','sort'].forEach(i=>$(i).addEventListener('input',()=>{lim=60;draw()}));
+$('gen').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;gsel=b.dataset.g;lim=60;gchips();draw()});
+$('more').addEventListener('click',()=>{lim+=60;draw()});
+addEventListener('hashchange',go);
+addEventListener('claude:export',e=>e.detail.setRows('#list',rows.map(d=>({'商品名':d.n,'仕入れ先':d.s,'リンク':'https://www.superdelivery.com/p/r/pd_p/'+d.id+'/','JAN':d.jan||'','卸単価':d.p,'最低ロット':d.lot??'','残り在庫':d.rem??''}))));
+go();load(location.hash==='#shin'?'zaiko':'shin').then(()=>{}).catch(()=>{});
+}
+</script>
+</body>
+</html>
