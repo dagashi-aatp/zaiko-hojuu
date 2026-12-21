@@ -6,11 +6,12 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="manifest" href="manifest.json">
-<meta name="apple-mobile-web-app-title" content="SD在庫">
+<meta name="apple-mobile-web-app-title" content="発注">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#ff5c93">
-<title>SD 在庫と新商品</title>
+<title>発注アプリ（雑貨・お菓子・瓶）</title>
+<meta name="claude:search" content="スーパーデリバリーで仕入れた雑貨の今の状態と、まだ仕入れていないお菓子モチーフ雑貨の新商品を、写真つきのカードで2つのタブに分けて見るページ。発注候補や在庫とのかぶりに目印があり、各商品からSDの商品ページを開いてカゴに入れられる。お菓子と瓶のタブでは、仕入れ先ごとの色分けと残り在庫・発注目安を見て、発注メモにまとめられる。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -27,15 +28,15 @@ a{color:inherit}
 header{background:var(--pk);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 16px 0}
 header .w{max-width:1240px;margin:auto}
 h1{font-size:clamp(24px,4.5vw,36px);line-height:1.1;margin:0 0 14px;font-weight:900}
-nav{display:flex;gap:6px}
-nav a{flex:1 1 0;text-align:center;text-decoration:none;font-weight:900;font-size:17px;padding:12px 8px;border-radius:16px 16px 0 0;background:rgba(255,255,255,.25);color:#fff}
+nav{display:flex;gap:6px;overflow-x:auto}
+nav a{flex:1 0 auto;min-width:96px;text-align:center;text-decoration:none;font-weight:900;font-size:17px;padding:12px 8px;border-radius:16px 16px 0 0;background:rgba(255,255,255,.25);color:#fff}
 nav a.on{background:var(--bg);color:var(--pk)}
 nav small{display:block;font-weight:500;font-size:13px}
 </style>
 <header><div class="w">
-<h1 style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">SD 在庫と新商品 <button id="upd" type="button" style="font:inherit;font-size:14px;font-weight:700;min-height:40px;padding:0 14px;border-radius:20px;border:0;background:#fff;color:#ff5c93;vertical-align:middle;cursor:pointer">↻ 更新</button> <button id="inst" hidden style="font:inherit;font-size:14px;font-weight:700;min-height:40px;padding:0 14px;border-radius:20px;border:0;background:#fff;color:#ff5c93;vertical-align:middle;cursor:pointer">Macのアプリにする</button></h1>
+<h1 style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">発注アプリ（雑貨・お菓子・瓶） <button id="upd" type="button" style="font:inherit;font-size:14px;font-weight:700;min-height:40px;padding:0 14px;border-radius:20px;border:0;background:#fff;color:#ff5c93;vertical-align:middle;cursor:pointer">↻ 更新</button> <button id="inst" hidden style="font:inherit;font-size:14px;font-weight:700;min-height:40px;padding:0 14px;border-radius:20px;border:0;background:#fff;color:#ff5c93;vertical-align:middle;cursor:pointer">Macのアプリにする</button></h1>
 <p id="at" style="margin:-6px 0 12px;font-size:13px;opacity:.95"></p>
-<nav><a href="#zaiko" id="tZ">今の在庫<small id="cZ">SDで仕入れた物</small></a><a href="#shin" id="tS">新商品<small id="cS">まだ仕入れていない物</small></a></nav>
+<nav><a href="#zaiko" id="tZ">今の在庫<small id="cZ">SDで仕入れた物</small></a><a href="#shin" id="tS">新商品<small id="cS">まだ仕入れていない物</small></a><a href="#kashi" id="tK">お菓子<small id="cK">カナカン・種清</small></a><a href="#bin" id="tB">瓶<small id="cB">ドリンク</small></a></nav>
 </div></header>
 
 <style>
@@ -84,9 +85,17 @@ main{max-width:1240px;margin:auto;padding:14px 16px calc(40px + env(safe-area-in
 .dup{grid-column:1/-1;font-size:13px;color:var(--warn);font-weight:700;margin:0}
 .lotn{grid-column:1/-1;margin:0;font-size:12px;color:var(--mut)}
 .cart{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;border-radius:22px;background:var(--pk);color:#fff;text-decoration:none;font-weight:900}
+.t-kk{background:#2563c9;color:#fff}.t-tn{background:#1f8a5b;color:#fff}.t-mo{background:#8a6474;color:#fff}
+.ordb{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:22px;border:2px solid var(--pk);background:var(--card);color:var(--pk);font:inherit;font-weight:900;cursor:pointer}
+.ordb[aria-pressed=true]{background:var(--pk);color:#fff}
+.memo{background:var(--card);border:2px solid var(--pk);border-radius:16px;padding:12px 14px;margin:0 0 14px}
+.memo h2{font-size:17px;margin:0 0 6px}.memo h3{font-size:15px;margin:10px 0 4px}.memo ul{margin:0;padding-left:1.2em;font-size:14px}
+.memo button{font:inherit;font-size:14px;font-weight:700;min-height:40px;padding:0 14px;border-radius:20px;border:0;background:var(--pk);color:#fff;cursor:pointer;margin:6px 6px 0 0}
+.memo .mb{background:var(--soft);color:var(--ink)}
 .more{display:block;margin:18px auto 0;font:inherit;font-weight:700;min-height:44px;padding:0 26px;border-radius:22px;border:0;background:var(--pk);color:#fff;cursor:pointer}
 </style>
 <main>
+<div class="memo" id="memo" hidden></div>
 <p class="note" id="note"></p>
 <div class="grid" id="list"><p>読み込み中…</p></div>
 <button class="more" id="more" hidden>もっと見る</button>
@@ -99,7 +108,11 @@ const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const yen=v=>v===''||v==null?'—':'¥'+esc(String(v).replace(/(\d)(?=(\d{3})+(?!\d))/g,'$1,'));
 const num=v=>{const m=String(v??'').match(/\d+/);return m?+m[0]:1e9};
-const data={zaiko:null,shin:null},img={zaiko:{},shin:{}};
+const data={zaiko:null,shin:null,kashi:null,bin:null},img={zaiko:{},shin:{},kashi:{},bin:{}};
+let pick={};try{pick=JSON.parse(localStorage.getItem('sdPick')||'{}')}catch(e){}
+const savePick=()=>{try{localStorage.setItem('sdPick',JSON.stringify(pick))}catch(e){}};
+const stag=s=>`<span class="tag ${s==='カナカン'?'t-kk':s==='種清'?'t-tn':'t-mo'}">${esc(s)}</span>`;
+const ordb=d=>`<button type="button" class="ordb" data-o="${esc(d.id)}" aria-pressed="${!!pick[d.id]}">${pick[d.id]?'✓ 発注メモに入れた':'＋ 発注メモに入れる'}</button>`;
 let view='zaiko',rows=[],lim=60,gsel='',bust=Date.now();
 const meta=()=>fetch('meta.json?t='+bust,{cache:'no-store'}).then(r=>r.json()).then(m=>{$('at').textContent='データ：'+m.at+' 時点'}).catch(()=>{});
 const V={
@@ -114,7 +127,15 @@ const V={
   fz:[['','すべて'],['nodup','今の在庫とかぶらない物'],['dup','今の在庫とかぶりそうな物'],['low','SD在庫のこりわずか'],['ok','SD在庫あり（確認済み）'],['未購入','JANで未購入と確認'],['要確認','JANなし・要確認']],
   sort:[['','並び：元の順'],['p','卸単価が安い順'],['lot','最低ロットが少ない順'],['s','仕入れ先順']],
   ok:(d,f)=>!f||(f==='dup'?!!d.dup:f==='nodup'?!d.dup:f==='low'?/残り/.test(d.st):f==='ok'?(d.st==='あり'||/残り/.test(d.st)):d.c===f),
-  card:d=>`<div class="c">${ph(d)}<div><p class="nm">${esc(d.n)}</p><p class="sh">${esc(d.g||'')}・${esc(d.s)}</p><dl class="kv"><dt>卸単価</dt><dd>${yen(d.p)}</dd><dt>上代</dt><dd>${yen(d.j)}</dd><dt>最低ロット</dt><dd>${d.lot!=null?esc(d.lot)+'点':'—'}</dd><dt>SD在庫</dt><dd>${esc(d.st)}</dd></dl></div><div class="tags">${/残り/.test(d.st)?`<span class="tag t-low">${esc(d.st)}</span>`:d.st==='あり'?'<span class="tag t-ok">在庫あり</span>':''}${d.c==='要確認'?'<span class="tag t-mut">JANなし・要確認</span>':''}</div>${d.dup?`<p class="dup">今の在庫とかぶりそう：「${esc(d.dup)}」</p>`:''}${cart(d)}</div>`}
+  card:d=>`<div class="c">${ph(d)}<div><p class="nm">${esc(d.n)}</p><p class="sh">${esc(d.g||'')}・${esc(d.s)}</p><dl class="kv"><dt>卸単価</dt><dd>${yen(d.p)}</dd><dt>上代</dt><dd>${yen(d.j)}</dd><dt>最低ロット</dt><dd>${d.lot!=null?esc(d.lot)+'点':'—'}</dd><dt>SD在庫</dt><dd>${esc(d.st)}</dd></dl></div><div class="tags">${/残り/.test(d.st)?`<span class="tag t-low">${esc(d.st)}</span>`:d.st==='あり'?'<span class="tag t-ok">在庫あり</span>':''}${d.c==='要確認'?'<span class="tag t-mut">JANなし・要確認</span>':''}</div>${d.dup?`<p class="dup">今の在庫とかぶりそう：「${esc(d.dup)}」</p>`:''}${cart(d)}</div>`},
+ kashi:{file:'kashi.json',img:'img_kashi.json',
+  note:'駄菓子・瓶 入荷検品シートの駄菓子。「残り在庫」＝検品数 − 倉庫使用（福袋・アソート・粗品）− スマレジで売れた数（12/15〜）。「発注目安」は売れた数が発注単位（1ケース）に届いた分で、端数は次回に回します。前に同じ分をもう発注したときは差し引いて見てください。',
+  fz:[['','すべて'],['ord','発注目安あり'],['cand','残りわずか'],['zero','売り切れ'],['sold','売れたことがある物'],['none','まだ売れていない物'],['nochk','検品まだ'],['pick','発注メモに入れた物']],sort:[['','並び：残りが少ない順'],['ord','発注目安が多い順'],['sold','よく売れた順'],['s','仕入れ先順']],ok:(d,f)=>!f||(f==='ord'?d.ord>0:f==='cand'?d.cand:f==='zero'?(d.rem!=null&&d.rem<=0):f==='sold'?d.tsold>0:f==='none'?!d.tsold:f==='nochk'?(!d.chk&&!d.base):!!pick[d.id]),
+  card:d=>`<div class="c${d.cand?' hot':''}">${ph(d)}<div><p class="nm">${esc(d.n)}</p><p class="sh">${esc(d.mk||'')}${d.lim?'・期限 '+esc(d.lim):''}</p><p class="rem${d.cand?' low':''}">残り在庫 <b>${d.rem==null?'—':esc(Math.max(d.rem,0))}</b>${d.rem==null?'':'個'}</p><dl class="kv"><dt>入荷数</dt><dd>${d.chk||d.base?esc(d.base)+'個':'検品まだ'}</dd>${d.out?`<dt>倉庫使用</dt><dd>${esc(d.out)}個</dd>`:''}<dt>売れた数</dt><dd>${esc(d.tsold)}個</dd><dt>発注単位</dt><dd>${d.unit?esc(d.unit)+'個（1ケース）':'—'}</dd>${d.ball?`<dt>1ボール</dt><dd>${esc(d.ball)}個</dd>`:''}<dt>売価／原価</dt><dd>${d.p!=null?yen(Math.round(d.p))+'／'+yen(Math.round(d.c)):'—'}</dd></dl></div><div class="tags">${stag(d.s)}${d.ord>0?`<span class="tag t-hot">発注目安 ${esc(d.ord)}ケース</span>`:''}${d.rem!=null&&d.rem<=0?'<span class="tag t-hot">売り切れ</span>':d.cand?'<span class="tag t-low">残りわずか</span>':''}${d.rem!=null&&d.rem<0?'<span class="tag t-mut">数が合っていない（売れた数が入荷数より多い）</span>':''}${!d.chk&&!d.base?'<span class="tag t-mut">検品まだ</span>':''}${d.jan?`<span class="tag t-mut">JAN ${esc(d.jan)}</span>`:''}</div>${ordb(d)}</div>`},
+ bin:{file:'bin.json',img:'img_bin.json',
+  note:'駄菓子・瓶 入荷検品シートの瓶（ドリンク）。数え方はお菓子と同じです。分野はメーカーで分けています。',
+  fz:[['','すべて'],['ord','発注目安あり'],['cand','残りわずか'],['zero','売り切れ'],['sold','売れたことがある物'],['none','まだ売れていない物'],['nochk','検品まだ'],['pick','発注メモに入れた物']],sort:[['','並び：残りが少ない順'],['ord','発注目安が多い順'],['sold','よく売れた順'],['s','仕入れ先順']],ok:(d,f)=>!f||(f==='ord'?d.ord>0:f==='cand'?d.cand:f==='zero'?(d.rem!=null&&d.rem<=0):f==='sold'?d.tsold>0:f==='none'?!d.tsold:f==='nochk'?(!d.chk&&!d.base):!!pick[d.id]),
+  card:d=>`<div class="c${d.cand?' hot':''}">${ph(d)}<div><p class="nm">${esc(d.n)}</p><p class="sh">${esc(d.mk||'')}${d.lim?'・期限 '+esc(d.lim):''}</p><p class="rem${d.cand?' low':''}">残り在庫 <b>${d.rem==null?'—':esc(Math.max(d.rem,0))}</b>${d.rem==null?'':'個'}</p><dl class="kv"><dt>入荷数</dt><dd>${d.chk||d.base?esc(d.base)+'個':'検品まだ'}</dd>${d.out?`<dt>倉庫使用</dt><dd>${esc(d.out)}個</dd>`:''}<dt>売れた数</dt><dd>${esc(d.tsold)}個</dd><dt>発注単位</dt><dd>${d.unit?esc(d.unit)+'個（1ケース）':'—'}</dd>${d.ball?`<dt>1ボール</dt><dd>${esc(d.ball)}個</dd>`:''}<dt>売価／原価</dt><dd>${d.p!=null?yen(Math.round(d.p))+'／'+yen(Math.round(d.c)):'—'}</dd></dl></div><div class="tags">${stag(d.s)}${d.ord>0?`<span class="tag t-hot">発注目安 ${esc(d.ord)}ケース</span>`:''}${d.rem!=null&&d.rem<=0?'<span class="tag t-hot">売り切れ</span>':d.cand?'<span class="tag t-low">残りわずか</span>':''}${d.rem!=null&&d.rem<0?'<span class="tag t-mut">数が合っていない（売れた数が入荷数より多い）</span>':''}${!d.chk&&!d.base?'<span class="tag t-mut">検品まだ</span>':''}${d.jan?`<span class="tag t-mut">JAN ${esc(d.jan)}</span>`:''}</div>${ordb(d)}</div>`}
 };
 const ph=d=>{const u=img[view][d.id];return `<div class="ph">${u&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(u)?`<img src="${u}" alt="" loading="lazy">`:'<span>写真なし</span>'}</div>`};
 const cart=d=>`<p class="lotn">SDのページで、セット（例：1セット3点）と数を選んでカゴに入れてください</p><a class="cart" href="https://www.superdelivery.com/p/r/pd_p/${esc(d.id)}/" target="_blank" rel="noopener">SDでカゴに入れる →</a>`;
@@ -127,24 +148,29 @@ function draw(){
  if(so==='p')rows=[...rows].sort((a,b)=>num(a.p)-num(b.p));
  if(so==='lot')rows=[...rows].sort((a,b)=>(a.lot??1e9)-(b.lot??1e9));
  if(so==='s')rows=[...rows].sort((a,b)=>a.s.localeCompare(b.s,'ja'));
+ if(so==='ord')rows=[...rows].sort((a,b)=>b.ord-a.ord);
  if(so==='sold')rows=[...rows].sort((a,b)=>(b.tsold??b.sold)-(a.tsold??a.sold));
- const extra=view==='zaiko'?`　残りわずか <b>${all.filter(d=>d.cand).length}</b>件`:`　かぶりそう <b>${all.filter(d=>d.dup).length}</b>件`;
+ const extra=(view==='kashi'||view==='bin')?`　発注目安あり <b>${all.filter(d=>d.ord>0).length}</b>件　カナカン ${all.filter(d=>d.s==='カナカン').length}・種清 ${all.filter(d=>d.s==='種清').length}${all.some(d=>d.s==='みんおか')?'・みんおか '+all.filter(d=>d.s==='みんおか').length:''}`:view==='zaiko'?`　残りわずか <b>${all.filter(d=>d.cand).length}</b>件`:`　かぶりそう <b>${all.filter(d=>d.dup).length}</b>件`;
  $('sum').innerHTML=`<b>${rows.length}</b>件を表示（全${all.length}件）${extra}`;
  $('list').innerHTML=rows.slice(0,lim).map(v.card).join('')||'<p>見つかりません</p>';
  $('more').hidden=rows.length<=lim;
+ memo();
 }
-async function load(k){if(data[k])return;const v=V[k];const [d,i]=await Promise.all([fetch(v.file+'?t='+bust,{cache:'no-store'}).then(r=>r.json()),fetch(v.img+'?t='+bust).then(r=>r.json()).catch(()=>({}))]);data[k]=k==='shin'?d.filter(x=>!/ミクッピー|みくっぴー/.test(x.n)):d;img[k]=i;$(k==='zaiko'?'cZ':'cS').textContent=(k==='zaiko'?'SDで仕入れた物 ':'まだ仕入れていない物 ')+data[k].length+'件'}
-async function go(){view=location.hash==='#shin'?'shin':'zaiko';$('tZ').className=view==='zaiko'?'on':'';$('tS').className=view==='shin'?'on':'';lim=60;gsel='';$('q').value='';opts();draw();try{await load(view);opts();draw()}catch(e){$('list').innerHTML='<p>読み込めませんでした</p>'}}
+async function load(k){if(data[k])return;const v=V[k];const [d,i]=await Promise.all([fetch(v.file+'?t='+bust,{cache:'no-store'}).then(r=>r.json()),fetch(v.img+'?t='+bust).then(r=>r.json()).catch(()=>({}))]);data[k]=k==='shin'?d.filter(x=>!/ミクッピー|みくっぴー/.test(x.n)):d;img[k]=i;const L={zaiko:['cZ','SDで仕入れた物 '],shin:['cS','まだ仕入れていない物 '],kashi:['cK','カナカン・種清 '],bin:['cB','ドリンク ']}[k];$(L[0]).textContent=L[1]+data[k].length+'件'}
+async function go(){view=({'#shin':'shin','#kashi':'kashi','#bin':'bin'})[location.hash]||'zaiko';[['tZ','zaiko'],['tS','shin'],['tK','kashi'],['tB','bin']].forEach(([i,k])=>$(i).className=view===k?'on':'');lim=60;gsel='';$('q').value='';opts();draw();try{await load(view);opts();draw()}catch(e){$('list').innerHTML='<p>読み込めませんでした</p>'}}
 ['q','shop','fz','sort'].forEach(i=>$(i).addEventListener('input',()=>{lim=60;draw()}));
 $('gen').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;gsel=b.dataset.g;lim=60;gchips();draw()});
 $('more').addEventListener('click',()=>{lim+=60;draw()});
 addEventListener('hashchange',go);
 addEventListener('scroll',()=>{$('top').hidden=scrollY<600},{passive:true});$('top').addEventListener('click',()=>scrollTo({top:0,behavior:'smooth'}));
-addEventListener('claude:export',e=>e.detail.setRows('#list',rows.map(d=>({'商品名':d.n,'仕入れ先':d.s,'リンク':'https://www.superdelivery.com/p/r/pd_p/'+d.id+'/','JAN':d.jan||'','卸単価':d.p,'最低ロット':d.lot??'','残り在庫':d.rem??''}))));
+addEventListener('claude:export',e=>e.detail.setRows('#list',rows.map(d=>(view==='kashi'||view==='bin')?{'商品名':d.n,'仕入れ先':d.s,'メーカー':d.mk||'','JAN':d.jan,'残り在庫':d.rem??'','売れた数':d.tsold,'発注単位':d.unit??'','発注目安（ケース）':d.ord,'発注メモ':pick[d.id]?'入れた':''}:({'商品名':d.n,'仕入れ先':d.s,'リンク':'https://www.superdelivery.com/p/r/pd_p/'+d.id+'/','JAN':d.jan||'','卸単価':d.p,'最低ロット':d.lot??'','残り在庫':d.rem??''}))));
+$('list').addEventListener('click',e=>{const b=e.target.closest('.ordb');if(!b)return;const id=b.dataset.o;if(pick[id])delete pick[id];else{const d=(data[view]||[]).find(x=>x.id===id);pick[id]={n:d.n,s:d.s,j:d.jan,u:d.unit,o:Math.max(d.ord,1),v:view}}savePick();draw()});
+function memo(){const m=$('memo');if(view!=='kashi'&&view!=='bin'){m.hidden=true;return}const ps=Object.values(pick);if(!ps.length){m.hidden=true;return}const by={};ps.forEach(p=>(by[p.s]=by[p.s]||[]).push(p));m.hidden=false;m.innerHTML='<h2>発注メモ（'+ps.length+'件）</h2>'+Object.keys(by).map(s=>`<h3>${stag(s)}</h3><ul>${by[s].map(p=>`<li>${esc(p.n)}　${esc(p.o)}ケース${p.u?'（'+esc(p.u*p.o)+'個）':''}　<small>JAN ${esc(p.j)}</small></li>`).join('')}</ul><button type="button" data-c="${esc(s)}">${esc(s)}の分をコピー</button>`).join('')+'<br><button type="button" class="mb" data-clr="1">発注メモを空にする</button>'}
+$('memo').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.clr){pick={};savePick();draw();return}const s=b.dataset.c;const t=Object.values(pick).filter(p=>p.s===s).map(p=>`${p.n}　JAN ${p.j}　${p.o}ケース${p.u?'（'+p.u*p.o+'個）':''}`).join('\n');try{await navigator.clipboard.writeText(s+' 発注\n'+t);b.textContent='コピーしました'}catch(err){b.textContent='コピーできませんでした'}});
 (async()=>{try{const dk=await window.claude?.use?.('desktop');const st=await dk?.install?.state?.();const b=$('inst');if(st==='available'){b.hidden=false;b.onclick=()=>dk.install.request()}else if(st==='installed'&&dk.install.open){b.textContent='Macのアプリで開く';b.hidden=false;b.onclick=()=>dk.install.open()}}catch(e){}})();
 meta();
-$('upd').addEventListener('click',async()=>{const b=$('upd');b.disabled=true;b.textContent='更新中…';bust=Date.now();data.zaiko=data.shin=null;img.zaiko={};img.shin={};await meta();await go();load(view==='zaiko'?'shin':'zaiko').catch(()=>{});b.textContent='↻ 更新';b.disabled=false});
-go();load(location.hash==='#shin'?'zaiko':'shin').then(()=>{}).catch(()=>{});
+$('upd').addEventListener('click',async()=>{const b=$('upd');b.disabled=true;b.textContent='更新中…';bust=Date.now();Object.keys(data).forEach(k=>{data[k]=null;img[k]={}});await meta();await go();load(view==='zaiko'?'shin':'zaiko').catch(()=>{});b.textContent='↻ 更新';b.disabled=false});
+go();
 }
 </script>
 </body>
