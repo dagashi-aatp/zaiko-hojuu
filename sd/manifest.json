@@ -1,6 +1,6 @@
 {
- "name": "発注アプリ（雑貨・お菓子・瓶）",
- "short_name": "発注",
+ "name": "発注アプリ",
+ "short_name": "発注アプリ",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
