@@ -36,7 +36,7 @@ nav small{display:block;font-weight:500;font-size:13px}
 <header><div class="w">
 <h1 style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">発注アプリ <button id="upd" type="button" style="font:inherit;font-size:14px;font-weight:700;min-height:40px;padding:0 14px;border-radius:20px;border:0;background:#fff;color:#ff5c93;vertical-align:middle;cursor:pointer">↻ 更新</button> <button id="inst" hidden style="font:inherit;font-size:14px;font-weight:700;min-height:40px;padding:0 14px;border-radius:20px;border:0;background:#fff;color:#ff5c93;vertical-align:middle;cursor:pointer">Macのアプリにする</button></h1>
 <p id="at" style="margin:-6px 0 12px;font-size:13px;opacity:.95"></p>
-<nav><a href="#zaiko" id="tZ">雑貨<small id="cZ">SDで仕入れた物</small></a><a href="#shin" id="tS">新商品<small id="cS">まだ仕入れていない物</small></a><a href="#kashi" id="tK">お菓子<small id="cK">カナカン・種清</small></a><a href="#bin" id="tB">瓶<small id="cB">ドリンク</small></a></nav>
+<nav><a href="#kashi" id="tK">お菓子<small id="cK">カナカン・種清</small></a><a href="#bin" id="tB">瓶<small id="cB">ドリンク</small></a><a href="#zaiko" id="tZ">雑貨<small id="cZ">SDで仕入れた物</small></a><a href="#shin" id="tS">雑貨の新商品案内<small id="cS">まだ仕入れていない物</small></a></nav>
 </div></header>
 
 <style>
@@ -113,7 +113,7 @@ let pick={};try{pick=JSON.parse(localStorage.getItem('sdPick')||'{}')}catch(e){}
 const savePick=()=>{try{localStorage.setItem('sdPick',JSON.stringify(pick))}catch(e){}};
 const stag=s=>`<span class="tag ${s==='カナカン'?'t-kk':s==='種清'?'t-tn':'t-mo'}">${esc(s)}</span>`;
 const ordb=d=>`<button type="button" class="ordb" data-o="${esc(d.id)}" aria-pressed="${!!pick[d.id]}">${pick[d.id]?'✓ 発注メモに入れた':'＋ 発注メモに入れる'}</button>`;
-let view='zaiko',rows=[],lim=60,gsel='',bust=Date.now();
+let view='kashi',rows=[],lim=60,gsel='',bust=Date.now();
 const meta=()=>fetch('meta.json?t='+bust,{cache:'no-store'}).then(r=>r.json()).then(m=>{$('at').textContent='データ：'+m.at+' 時点'}).catch(()=>{});
 const V={
  zaiko:{file:'stock.json',img:'img_stock.json',
@@ -157,7 +157,7 @@ function draw(){
  memo();
 }
 async function load(k){if(data[k])return;const v=V[k];const [d,i]=await Promise.all([fetch(v.file+'?t='+bust,{cache:'no-store'}).then(r=>r.json()),fetch(v.img+'?t='+bust).then(r=>r.json()).catch(()=>({}))]);data[k]=k==='shin'?d.filter(x=>!/ミクッピー|みくっぴー/.test(x.n)):d;img[k]=i;const L={zaiko:['cZ','SDで仕入れた物 '],shin:['cS','まだ仕入れていない物 '],kashi:['cK','カナカン・種清 '],bin:['cB','ドリンク ']}[k];$(L[0]).textContent=L[1]+data[k].length+'件'}
-async function go(){view=({'#shin':'shin','#kashi':'kashi','#bin':'bin'})[location.hash]||'zaiko';[['tZ','zaiko'],['tS','shin'],['tK','kashi'],['tB','bin']].forEach(([i,k])=>$(i).className=view===k?'on':'');lim=60;gsel='';$('q').value='';opts();draw();try{await load(view);opts();draw()}catch(e){$('list').innerHTML='<p>読み込めませんでした</p>'}}
+async function go(){view=({'#shin':'shin','#zaiko':'zaiko','#bin':'bin'})[location.hash]||'kashi';[['tZ','zaiko'],['tS','shin'],['tK','kashi'],['tB','bin']].forEach(([i,k])=>$(i).className=view===k?'on':'');lim=60;gsel='';$('q').value='';opts();draw();try{await load(view);opts();draw()}catch(e){$('list').innerHTML='<p>読み込めませんでした</p>'}}
 ['q','shop','fz','sort'].forEach(i=>$(i).addEventListener('input',()=>{lim=60;draw()}));
 $('gen').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;gsel=b.dataset.g;lim=60;gchips();draw()});
 $('more').addEventListener('click',()=>{lim+=60;draw()});
