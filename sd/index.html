@@ -115,13 +115,14 @@ const stag=s=>`<span class="tag ${s==='カナカン'?'t-kk':s==='種清'?'t-tn':
 const ordb=d=>`<button type="button" class="ordb" data-o="${esc(d.id)}" aria-pressed="${!!pick[d.id]}">${pick[d.id]?'✓ 発注メモに入れた':'＋ 発注メモに入れる'}</button>`;
 let view='kashi',rows=[],lim=60,gsel='',bust=Date.now();
 const meta=()=>fetch('meta.json?t='+bust,{cache:'no-store'}).then(r=>r.json()).then(m=>{$('at').textContent='データ：'+m.at+' 時点'}).catch(()=>{});
+const ZT=30,Z=d=>d.rem==null?0:Math.max(0,ZT-d.rem);
 const V={
  zaiko:{file:'stock.json',img:'img_stock.json',
-  note:'SDの購入履歴（10月〜12月）で仕入れた物。「残り在庫」は、入荷した数（雑貨仕入れシートの入荷数）からスマレジで売れた数（オープンから今まで）を引いた数です。スマレジの在庫数のほうが多いときはそちらを使います。残り2個以下に「残りわずか」をつけ、少ない順に並べています。',
-  fz:[['','すべて'],['cand','残りわずか（2個以下）'],['zero','残り0（売り切れ）'],['sold','売れたことがある物'],['ship','出荷待ち'],['ng','SDで完売になった物']],
-  sort:[['','並び：残りが少ない順'],['sold','よく売れた順'],['p','卸単価が安い順'],['s','仕入れ先順']],
-  ok:(d,f)=>!f||(f==='cand'?d.cand:f==='zero'?(d.rem!=null&&d.rem<=0):f==='sold'?d.tsold>0:f==='ship'?d.st==='出荷準備中':d.ng>0),
-  card:d=>`<div class="c${d.cand?' hot':''}">${ph(d)}<div><p class="nm">${esc(d.n)}</p><p class="sh">${esc(d.g||'')}・${esc(d.s)}・${esc(d.last)}注文</p><p class="rem${d.cand?' low':''}">残り在庫 <b>${d.rem==null?'—':esc(d.rem)}</b>${d.rem==null?'':'個'}</p><dl class="kv"><dt>入荷数</dt><dd>${esc(d.base)}個</dd><dt>売れた数</dt><dd>${esc(d.tsold)}個</dd><dt>卸単価</dt><dd>${yen(d.p)}</dd><dt>最低ロット</dt><dd>${d.lot!=null?esc(d.lot)+'点':'—'}</dd></dl></div><div class="tags">${d.rem!=null&&d.rem<=0?'<span class="tag t-hot">売り切れ</span>':d.cand?'<span class="tag t-hot">残りわずか</span>':''}${d.smr!=null&&d.smr<d.rem?`<span class="tag t-mut">スマレジの在庫は${esc(d.smr)}（入荷登録もれ？）</span>`:''}${d.smr==null?'<span class="tag t-mut">スマレジに見つからない</span>':''}${d.st==='出荷準備中'?`<span class="tag t-info">出荷待ち${d.sd?'（'+esc(d.sd)+'）':''}</span>`:''}${d.ng>0?`<span class="tag t-low">SDで完売 ${esc(d.ng)}個入らず</span>`:''}${d.jan?`<span class="tag t-mut">JAN ${esc(d.jan)}</span>`:''}</div>${cart(d)}</div>`},
+  note:'SDの購入履歴（10月〜12月）で仕入れた物。「残り在庫」は、入荷した数（雑貨仕入れシートの入荷数）からスマレジで売れた数（オープンから今まで）を引いた数です。スマレジの在庫数のほうが多いときはそちらを使います。残り2個以下に「残りわずか」をつけ、少ない順に並べています。「発注目安」は、1商品30個の在庫にするのに足りない数（30個−残り在庫）です。',
+  fz:[['','すべて'],['zneed','発注目安あり（30個まで）'],['cand','残りわずか（2個以下）'],['zero','残り0（売り切れ）'],['sold','売れたことがある物'],['ship','出荷待ち'],['ng','SDで完売になった物']],
+  sort:[['','並び：残りが少ない順'],['zneed','発注目安が多い順'],['sold','よく売れた順'],['p','卸単価が安い順'],['s','仕入れ先順']],
+  ok:(d,f)=>!f||(f==='zneed'?Z(d)>0:f==='cand'?d.cand:f==='zero'?(d.rem!=null&&d.rem<=0):f==='sold'?d.tsold>0:f==='ship'?d.st==='出荷準備中':d.ng>0),
+  card:d=>`<div class="c${d.cand?' hot':''}">${ph(d)}<div><p class="nm">${esc(d.n)}</p><p class="sh">${esc(d.g||'')}・${esc(d.s)}・${esc(d.last)}注文</p><p class="rem${d.cand?' low':''}">残り在庫 <b>${d.rem==null?'—':esc(d.rem)}</b>${d.rem==null?'':'個'}</p><dl class="kv"><dt>発注目安</dt><dd>${d.rem==null?'—':esc(Z(d))+'個'}</dd><dt>入荷数</dt><dd>${esc(d.base)}個</dd><dt>売れた数</dt><dd>${esc(d.tsold)}個</dd><dt>卸単価</dt><dd>${yen(d.p)}</dd><dt>最低ロット</dt><dd>${d.lot!=null?esc(d.lot)+'点':'—'}</dd></dl></div><div class="tags">${Z(d)>0?`<span class="tag t-hot">発注目安 ${esc(Z(d))}個</span>`:''}${d.rem!=null&&d.rem<=0?'<span class="tag t-hot">売り切れ</span>':d.cand?'<span class="tag t-hot">残りわずか</span>':''}${d.smr!=null&&d.smr<d.rem?`<span class="tag t-mut">スマレジの在庫は${esc(d.smr)}（入荷登録もれ？）</span>`:''}${d.smr==null?'<span class="tag t-mut">スマレジに見つからない</span>':''}${d.st==='出荷準備中'?`<span class="tag t-info">出荷待ち${d.sd?'（'+esc(d.sd)+'）':''}</span>`:''}${d.ng>0?`<span class="tag t-low">SDで完売 ${esc(d.ng)}個入らず</span>`:''}${d.jan?`<span class="tag t-mut">JAN ${esc(d.jan)}</span>`:''}</div>${cart(d)}</div>`},
  shin:{file:'data.json',img:'img_new.json',
   note:'SDのお菓子モチーフ雑貨のうち、雑貨仕入れシートに無い物。卸単価・最低ロットは11/23時点、在庫は12/20に確かめられた分だけ。ミクッピーは出しません。',
   fz:[['','すべて'],['nodup','今の在庫とかぶらない物'],['dup','今の在庫とかぶりそうな物'],['low','SD在庫のこりわずか'],['ok','SD在庫あり（確認済み）'],['未購入','JANで未購入と確認'],['要確認','JANなし・要確認']],
@@ -148,7 +149,7 @@ function draw(){
  if(so==='p')rows=[...rows].sort((a,b)=>num(a.p)-num(b.p));
  if(so==='lot')rows=[...rows].sort((a,b)=>(a.lot??1e9)-(b.lot??1e9));
  if(so==='s')rows=[...rows].sort((a,b)=>a.s.localeCompare(b.s,'ja'));
- if(so==='ord')rows=[...rows].sort((a,b)=>b.ord-a.ord);
+ if(so==='ord')rows=[...rows].sort((a,b)=>b.ord-a.ord);  if(so==='zneed')rows=[...rows].sort((a,b)=>Z(b)-Z(a));
  if(so==='sold')rows=[...rows].sort((a,b)=>(b.tsold??b.sold)-(a.tsold??a.sold));
  const extra=(view==='kashi'||view==='bin')?`　発注目安あり <b>${all.filter(d=>d.ord>0).length}</b>件　カナカン ${all.filter(d=>d.s==='カナカン').length}・種清 ${all.filter(d=>d.s==='種清').length}${all.some(d=>d.s==='みんおか')?'・みんおか '+all.filter(d=>d.s==='みんおか').length:''}`:view==='zaiko'?`　残りわずか <b>${all.filter(d=>d.cand).length}</b>件`:`　かぶりそう <b>${all.filter(d=>d.dup).length}</b>件`;
  $('sum').innerHTML=`<b>${rows.length}</b>件を表示（全${all.length}件）${extra}`;
